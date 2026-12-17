@@ -1,50 +1,40 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Cadence Constitution
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Chain-Centered Product
+Every product decision must strengthen creating, continuing, understanding, or resuming a chain. Habit-management breadth is secondary to the visible daily chain.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Honest, Humane Feedback
+A missed scheduled day breaks the current run in V1. Preserve the record and explain the consequence without shame, pressure, or manipulative engagement mechanics.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Local-First Privacy
+Core tracking must work offline and store personal data on device. No accounts, analytics, advertising, tracking, or network dependency for core use.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. Open Source by Default
+Use open-source code and dependencies with compatible licenses. Document licenses. A closed-source dependency needs a strong written justification and explicit owner approval.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Native Android Quality
+Prioritize Android conventions, accessibility, reliable home-screen widget behavior, and device-level verification. A polished app screen does not excuse an unreliable widget or data flow.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+### VI. Data Integrity and Portability
+Never silently discard user history. Corrections and imports must be understandable and recoverable. Backups use a documented, versioned format.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+### VII. Deliberate Design and Simplicity
+Create a distinct Cadence visual identity. Avoid generic AI-generated layouts, decoration without purpose, and feature growth that weakens the chain-focused experience. Prefer the smallest complete solution.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+## Development Constraints
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+- Android is V1; GitHub Releases is the V1 distribution channel. F-Droid is a V2 goal.
+- V1 uses daily chains only. Flexible schedules, iOS, web, sync, and social features are out of scope.
+- V1 has no missed-day allowance. Amount and target are optional context; explicit completion determines a chain link.
+- A home-screen widget and portable JSON backup are V1 requirements.
+- Product requirements are defined with Spec Kit before implementation. Each feature follows specify, clarify, plan, tasks, analyze, implement, review, and merge.
+- Work on numbered feature branches; do not commit directly to the default branch. Use Conventional Commit messages and reviewable pull requests.
+- Test domain logic and data migration/import/export behavior. Verify Android widget behavior on emulator or physical device before release.
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution governs product specifications, plans, implementation, and reviews. Amendments require an explicit decision recorded in the project documentation. When implementation convenience conflicts with privacy, data integrity, accessibility, or chain-centered clarity, these principles take precedence.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Version**: 1.0.0 | **Ratified**: 2026-12-18 | **Last Amended**: 2026-12-18
