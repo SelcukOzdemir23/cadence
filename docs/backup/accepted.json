@@ -1,0 +1,54 @@
+[
+  {
+    "set": {},
+    "preview": [
+      2,
+      3,
+      "book"
+    ]
+  },
+  {
+    "set": {
+      "settings.focusChainId": "walk"
+    },
+    "preview": [
+      2,
+      3,
+      null
+    ]
+  },
+  {
+    "set": {
+      "settings.focusChainId": "gone"
+    },
+    "preview": [
+      2,
+      3,
+      null
+    ]
+  },
+  {
+    "set": {
+      "chains": [],
+      "dailyRecords": [],
+      "settings.accents": {},
+      "settings.focusChainId": null
+    },
+    "preview": [
+      0,
+      0,
+      null
+    ]
+  },
+  {
+    "set": {
+      "exportedAt": "2026-12-30T08:15:00+03:00",
+      "chains.0.currentQuantityConfigId": "next"
+    },
+    "preview": [
+      2,
+      3,
+      "book"
+    ]
+  }
+]
