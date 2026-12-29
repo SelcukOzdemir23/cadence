@@ -4,9 +4,10 @@ import {Colors, themes, accents, type Preferences} from './theme';
 import {tr} from './tr';
 import {Action} from './Action';
 
-type Props = {value: Preferences; save: (next: Preferences) => void; busy: boolean};
+type Props = {chain?: {id: string; name: string}; value: Preferences; save: (next: Preferences) => void; busy: boolean};
 
-export function Appearance({value, save, busy}: Props) {
+export function Appearance({value, save, busy, chain}: Props) {
+  const chosen = (chain && value.accents[chain.id]) ?? value.accent;
   const c = useContext(Colors);
   return (
     <>
@@ -18,12 +19,14 @@ export function Appearance({value, save, busy}: Props) {
         ))}
       </View>
       <Text accessibilityRole="header" style={{color: c.ink, fontSize: 22}}>
-        {tr.accent} · {tr.title}
+        {chain ? chain.name + ' · ' + tr.accent : tr.defaultAccent}
       </Text>
       <View accessibilityRole="radiogroup">
         {accents.map(accent => (
-          <Action key={accent} title={tr[accent]} selected={accent === value.accent}
-            disabled={busy} onPress={() => save({...value, accent})} />
+          <Action key={accent} title={tr[accent]} selected={accent === chosen}
+            disabled={busy} onPress={() => save(chain
+              ? {...value, accents: {...value.accents, [chain.id]: accent}}
+              : {...value, accent})} />
         ))}
       </View>
     </>

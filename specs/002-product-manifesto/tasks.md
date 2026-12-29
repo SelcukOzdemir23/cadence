@@ -20,8 +20,8 @@
 **Purpose**: Establish shared app structure and data foundation required by all user journeys.
 
 - [x] T005 Set up Android, navigation in app/index.tsx, strings and accessible theme preferences in src/shared/ and license inventory in docs/licenses.md after T002–T003.
-- [ ] T006 Implement schema and migrations in android/app/src/main/java/data/Database.kt following data-model.md Chain.id, Chain.name, Chain.createdAt, Chain.updatedAt, Chain.startDate, Chain.state, Chain.currentQuantityConfigId, QuantityConfig.id, QuantityConfig.chainId, QuantityConfig.effectiveFrom, QuantityConfig.unitLabel, QuantityConfig.target and DailyRecord.id, DailyRecord.chainId, DailyRecord.localDate, DailyRecord.completed, DailyRecord.amount, DailyRecord.unitLabelSnapshot, DailyRecord.targetSnapshot, DailyRecord.note, DailyRecord.createdAt, DailyRecord.updatedAt.
-- [ ] T007 Implement shared writes, stable local dates, run derivation and typed access in android/app/src/main/java/data/ChainRepository.kt and src/data/chains.ts. Keep yesterday’s run through today until the day closes.
+- [x] T006 Implement schema and migrations in android/app/src/main/java/data/Database.kt following data-model.md Chain.id, Chain.name, Chain.createdAt, Chain.updatedAt, Chain.startDate, Chain.state, Chain.currentQuantityConfigId, QuantityConfig.id, QuantityConfig.chainId, QuantityConfig.effectiveFrom, QuantityConfig.unitLabel, QuantityConfig.target and DailyRecord.id, DailyRecord.chainId, DailyRecord.localDate, DailyRecord.completed, DailyRecord.amount, DailyRecord.unitLabelSnapshot, DailyRecord.targetSnapshot, DailyRecord.note, DailyRecord.createdAt, DailyRecord.updatedAt.
+- [x] T007 Implement shared writes, stable local dates, run derivation and typed access in android/app/src/main/java/data/ChainRepository.kt and src/data/chains.ts. Keep yesterday’s run through today until the day closes.
 - [ ] T008 [P] Configure .github/workflows/android.yml for PR builds and candidate artifacts. Reserve publication for T027.
 
 ## Phase 3: User Story 1 — Start a chain (P1)

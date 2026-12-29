@@ -28,7 +28,7 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
     }
 
     private val preferences by lazy {
-        context.getSharedPreferences("sampleAppearance", android.content.Context.MODE_PRIVATE)
+        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
     }
 
     @ReactMethod
@@ -38,6 +38,13 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 result.resolve(Arguments.createMap().apply {
                     putString("theme", preferences.getString("theme", "system"))
                     putString("accent", preferences.getString("accent", "pine"))
+                    putMap("accents", Arguments.createMap().apply {
+                        for ((key, value) in preferences.all) {
+                            if (key.startsWith("accent:") && value is String) {
+                                putString(key.removePrefix("accent:"), value)
+                            }
+                        }
+                    })
                     putString("focusChainId", preferences.getString("focusChainId", null))
                 })
             } catch (error: Exception) {
@@ -47,11 +54,15 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
     }
 
     @ReactMethod
-    fun savePreferences(theme: String, accent: String, focus: String?, result: Promise) {
+    fun savePreferences(theme: String, accent: String, focus: String?, accents: ReadableMap, result: Promise) {
         scope.launch {
             try {
-                check(preferences.edit().putString("theme", theme)
-                    .putString("accent", accent).putString("focusChainId", focus).commit())
+                val editor = preferences.edit().putString("theme", theme)
+                    .putString("accent", accent).putString("focusChainId", focus)
+                for ((id, value) in accents.toHashMap()) {
+                    if (value is String) editor.putString("accent:$id", value)
+                }
+                check(editor.commit())
                 result.resolve(null)
             } catch (error: Exception) {
                 result.reject("PREFERENCES", error)
@@ -59,24 +70,66 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         }
     }
 
-    @ReactMethod fun read(result: Promise) = runCommand(null, result)
-    @ReactMethod fun complete(date: String, result: Promise) = runCommand(date, result)
+    // Reconcile after launcher/process restarts and local date changes, even without a write.
+    private var lastWidgetDay: java.time.LocalDate? = null
 
-    private fun runCommand(date: String?, result: Promise) {
+    @ReactMethod fun read(result: Promise) = command(result, false) {
+        val snapshot = context.chains.read()
+        if (snapshot.today != lastWidgetDay) {
+            lastWidgetDay = snapshot.today
+            scope.launch { refreshWidgets(context) }
+        }
+        Arguments.createMap().apply {
+            putString("today", snapshot.today.toString())
+            putArray("chains", Arguments.createArray().apply {
+                for (chain in snapshot.chains) pushMap(Arguments.createMap().apply {
+                    putString("id", chain.id)
+                    putString("name", chain.name)
+                    putInt("current", chain.current)
+                    putInt("longest", chain.longest)
+                    putArray("periods", Arguments.createArray().apply {
+                        for (period in chain.periods) pushMap(Arguments.createMap().apply {
+                            putString("start", period.start.toString())
+                            putString("end", period.end.toString())
+                            putInt("length", period.length)
+                        })
+                    })
+                    putArray("days", Arguments.createArray().apply {
+                        for (offset in 6L downTo 0L) {
+                            val date = snapshot.today.minusDays(offset)
+                            pushMap(Arguments.createMap().apply {
+                                putString("date", date.toString())
+                                putBoolean("tracked", date >= chain.start)
+                                putBoolean("completed", date in chain.recent)
+                            })
+                        }
+                    })
+                })
+            })
+        }
+    }
+
+    @ReactMethod fun create(name: String, result: Promise) = command(result, true) {
+        context.chains.create(name)
+    }
+
+    @ReactMethod fun mark(id: String, date: String, completed: Boolean, result: Promise) =
+        command(result, true) {
+            context.chains.mark(id, date, completed)
+            null
+        }
+
+    private fun command(result: Promise, write: Boolean, action: () -> Any?) {
         scope.launch {
-            val week = try {
-                context.days.recent(context.days.today(date))
+            try {
+                result.resolve(action())
             } catch (error: Exception) {
                 result.reject("STORAGE", error)
                 return@launch
             }
-            result.resolve(Arguments.createArray().apply {
-                for (day in week) pushMap(Arguments.createMap().apply {
-                    putString("date", day.date)
-                    putBoolean("completed", day.completed)
-                })
-            })
-            if (date != null) refreshWidgets(context)
+            if (write) refreshWidgets(context)
         }
     }
 }
+
+val android.content.Context.chains get() = (applicationContext as MainApplication).chains

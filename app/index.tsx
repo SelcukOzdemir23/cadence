@@ -3,35 +3,39 @@ import {
   AccessibilityInfo, AppState, BackHandler, Pressable, ScrollView, StatusBar,
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
+import {store, type Chain, type Snapshot} from '../src/data/chains';
+import {ChainRow} from '../src/features/chains/ChainRow';
+import {Editor} from '../src/features/chains/Editor';
 import {Appearance} from '../src/shared/Appearance';
 import {Action} from '../src/shared/Action';
-import {Week} from '../src/shared/Week';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
-import {store, type RecentDay} from '../src/shared/store';
 import {label, tr} from '../src/shared/tr';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
-  const [detail, setDetail] = useState(false);
-  const [appearance, showAppearance] = useState(false);
+  const [selected, select] = useState<string | null>(null);
+  const [page, navigate] = useState<'chains' | 'create' | 'appearance'>('chains');
   const [saving, setSaving] = useState(false);
-  const [days, setDays] = useState<RecentDay[]>([]);
+  const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const latest = useRef(0);
+  const scroll = useRef<ScrollView>(null);
+  const revealNew = useRef(false);
   const system = useColorScheme();
   const {fontScale, width} = useWindowDimensions();
   const {theme, accent, focusChainId} = prefs ?? defaults;
   const dark = theme === 'system' ? system === 'dark' : theme === 'dark';
-  const c = palette(dark, accent);
-  const today = days[days.length - 1];
+  const detail = snapshot?.chains.find(chain => chain.id === selected);
 
-  async function refresh(date?: string) {
+  const c = palette(dark, (detail && prefs?.accents[detail.id]) ?? accent);
+
+  async function refresh() {
     const request = ++latest.current;
     try {
-      const week = await (date ? store.complete(date) : store.read());
+      const data = await store.read();
       if (request === latest.current) {
-        setDays(week);
+        setSnapshot(data);
         setError(false);
       }
     } catch {
@@ -42,7 +46,7 @@ export default function App() {
   async function start() {
     try {
       const settings = await store.loadPreferences();
-      setDetail(settings.focusChainId === 'sample');
+      select(settings.focusChainId);
       setPrefs(settings);
       await refresh();
     } catch {
@@ -50,11 +54,32 @@ export default function App() {
     }
   }
 
+  async function create(name: string) {
+    await store.create(name);
+    await refresh();
+    revealNew.current = true;
+    navigate('chains');
+  }
+
+  async function mark(chain: Chain) {
+    if (saving) return;
+    const day = chain.days[chain.days.length - 1];
+    setSaving(true);
+    try {
+      await store.mark(chain.id, day.date, !day.completed);
+      await refresh();
+    } catch {
+      setError(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   async function save(next: Preferences) {
     if (saving) return;
     setSaving(true);
     try {
-      await store.savePreferences(next.theme, next.accent, next.focusChainId);
+      await store.savePreferences(next.theme, next.accent, next.focusChainId, next.accents);
       setPrefs(next);
       setSaveError(false);
       if (next.focusChainId !== focusChainId) {
@@ -74,79 +99,87 @@ export default function App() {
     const listener = AppState.addEventListener('change', state => {
       if (state === 'active') refresh();
     });
-    return () => listener.remove();
-  }, [prefs]);
+    const midnight = new Date();
+    midnight.setHours(24, 0, 0, 0);
+    const timer = setTimeout(refresh, Math.max(1, midnight.getTime() - Date.now()));
+    return () => {listener.remove(); clearTimeout(timer);};
+  }, [prefs, snapshot]);
 
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (appearance) showAppearance(false);
-      else if (detail) setDetail(false);
+      if (page !== 'chains') navigate('chains');
+      else if (selected) select(null);
       else return false;
       return true;
     });
     return () => listener.remove();
-  }, [appearance, detail]);
+  }, [page, selected]);
 
-  const heading = appearance ? tr.appearance : detail ? tr.title : tr.list;
+  const empty = snapshot?.chains.length === 0;
+  const heading = page === 'appearance' ? tr.appearance : page === 'create'
+    ? empty ? tr.first : tr.newChain : detail?.name ?? tr.list;
   const compact = width <= 320 || fontScale > 1.35;
   const body = {color: c.secondary, fontSize: 16};
+  const pinned = detail ? detail.id === focusChainId : Boolean(focusChainId);
 
   return (
     <Colors.Provider value={c}>
       <StatusBar backgroundColor={c.surface} barStyle={dark ? 'light-content' : 'dark-content'} />
-      <ScrollView key={heading} style={{backgroundColor: c.surface}}
-        contentContainerStyle={{paddingHorizontal: 24, paddingTop: 48, paddingBottom: 80,
-          gap: 16, maxWidth: 600, width: '100%', alignSelf: 'center'}}>
+      <ScrollView key={page + selected} ref={scroll} style={{backgroundColor: c.surface}}
+        keyboardShouldPersistTaps="handled"
+        onContentSizeChange={() => {
+          if (revealNew.current && page === 'chains') {
+            revealNew.current = false;
+            scroll.current?.scrollToEnd({animated: false});
+          }
+        }}
+        contentContainerStyle={{paddingHorizontal: 24, paddingTop: 44, paddingBottom: 80,
+          gap: 12, maxWidth: 600, width: '100%', alignSelf: 'center'}}>
         {error ? (
           <>
             <Text accessibilityRole="alert" style={body}>{tr.error}</Text>
             <Action title={tr.retry} onPress={() => prefs ? refresh() : start()} />
           </>
-        ) : !prefs || !today ? <Text style={body}>{tr.loading}</Text> : (
+        ) : !prefs || !snapshot ? <Text style={body}>{tr.loading}</Text> : (
           <>
             <View style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
               justifyContent: 'space-between', columnGap: 12}}>
-              {appearance ? <Action title={tr.back} onPress={() => showAppearance(false)} />
-                : detail ? <Action title={tr.list} onPress={() => setDetail(false)} />
-                : <Text style={body}>{label(today.date)}</Text>}
-              {!appearance && <Action title={tr.appearance} onPress={() => showAppearance(true)} />}
+              {page !== 'chains' ? <Action title={page === 'create' ? tr.cancel : tr.back}
+                onPress={() => navigate('chains')} />
+                : detail ? <Action title={tr.list} onPress={() => select(null)} />
+                : <Text style={body}>{label(snapshot.today)}</Text>}
+              {page === 'chains' && <Action title={tr.appearance} onPress={() => navigate('appearance')} />}
             </View>
-            <Text accessibilityRole="header"
-              style={{fontSize: compact ? 26 : 40, fontWeight: '700', color: c.ink}}>
-              {heading}
-            </Text>
+            <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
+              <Text accessibilityRole="header" style={{flex: 1, fontSize: compact ? 26 : 40,
+                fontWeight: '700', color: c.ink}}>{heading}</Text>
+              {page === 'chains' && !detail && !empty && (
+                <Pressable accessibilityRole="button" accessibilityLabel={tr.newChain}
+                  onPress={() => navigate('create')}
+                  style={{width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}>
+                  <View style={{width: 24, height: 3, backgroundColor: c.accent}} />
+                  <View style={{position: 'absolute', width: 3, height: 24, backgroundColor: c.accent}} />
+                </Pressable>
+              )}
+            </View>
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
-            {appearance ? (
-              <Appearance value={prefs} busy={saving} save={save} />
-            ) : (
-              <>
-                <View style={{borderTopWidth: 1, borderColor: c.line, paddingTop: 20}}>
-                  <Text style={body}>{tr.sample}</Text>
-                  {detail ? <Text style={{...body, marginTop: 12}}>{tr.recent}</Text> : (
-                    <Pressable accessibilityRole="button" accessibilityHint={tr.detail}
-                      onPress={() => setDetail(true)}
-                      style={{minHeight: 52, flexDirection: 'row', alignItems: 'center'}}>
-                      <Text style={{flex: 1, fontSize: 22, fontWeight: '600', color: c.ink}}>
-                        {tr.title}
-                      </Text>
-                      <View style={{width: 10, height: 10, borderColor: c.accent,
-                        borderRightWidth: 2, borderTopWidth: 2, transform: [{rotate: '45deg'}]}} />
-                    </Pressable>
+            {page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
+              : page === 'create' ? <Editor onCreate={create} />
+              : empty ? <Action primary title={tr.first} onPress={() => navigate('create')} />
+              : (
+                <>
+                  {(detail ? [detail] : snapshot.chains).map(chain => (
+                    <Colors.Provider key={chain.id} value={palette(dark, prefs.accents[chain.id] ?? accent)}>
+                      <ChainRow chain={chain} busy={saving}
+                      open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
+                    </Colors.Provider>
+                  ))}
+                  {(detail || pinned) && (
+                    <Action disabled={saving} title={pinned ? tr.reset : tr.pin}
+                      onPress={() => save({...prefs, focusChainId: pinned ? null : selected})} />
                   )}
-                </View>
-                <Week days={days} />
-                <Text accessibilityLiveRegion="polite" style={{...body, color: c.ink}}>
-                  {tr.today} · {today.completed ? tr.done : tr.open}
-                </Text>
-                {!today.completed && (
-                  <Action primary title={tr.complete} onPress={() => refresh(today.date)} />
-                )}
-                {(detail || focusChainId) && (
-                  <Action disabled={saving} title={focusChainId ? tr.reset : tr.pin}
-                    onPress={() => save({...prefs, focusChainId: focusChainId ? null : 'sample'})} />
-                )}
-              </>
-            )}
+                </>
+              )}
           </>
         )}
       </ScrollView>
