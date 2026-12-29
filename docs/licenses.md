@@ -23,3 +23,7 @@ node -e 'const counts = {}; for (const [path,p] of Object.entries(require("./pac
 ```
 
 These include caniuse-lite data (CC-BY-4.0). Preserve applicable attributions for redistributed material. Lockfile entries include build tools. They do not establish which code ships inside the APK. Before publishing, audit resolved Gradle and npm transitives, assemble notices for shipped artifacts, confirm the project license and check the signing and source distribution steps. See [spike evidence](android-spike.md).
+
+## T006–007 additions
+
+Android core library desugaring 2.1.5 supplies java.time on API 24–25 (OpenJDK-derived code under GPLv2 with Classpath Exception, retain bundled third-party notices). AndroidX Test runner 1.6.2 and AndroidX test-ext JUnit 1.2.1 are Apache-2.0 test tooling. JUnit 4 is EPL-1.0 test tooling. Verify transitive notices before distribution.

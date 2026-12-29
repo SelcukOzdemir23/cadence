@@ -8,7 +8,7 @@ import com.facebook.react.ReactNativeApplicationEntryPoint.loadReactNative
 import com.facebook.react.defaults.DefaultReactHost.getDefaultReactHost
 
 class MainApplication : Application(), ReactApplication {
-  val days by lazy { DayStore(this) }
+  val chains by lazy { data.ChainRepository(data.Database(this)) }
 
   override val reactHost: ReactHost by lazy {
     getDefaultReactHost(
