@@ -1,0 +1,112 @@
+[
+  {
+    "set": {
+      "schemaVersion": 2
+    },
+    "error": "version"
+  },
+  {
+    "set": {
+      "format": "other"
+    },
+    "error": "schema"
+  },
+  {
+    "set": {
+      "dailyRecords.0.localDate": "2026-02-30"
+    },
+    "error": "date"
+  },
+  {
+    "set": {
+      "dailyRecords.1.localDate": "2026-12-30"
+    },
+    "error": "future"
+  },
+  {
+    "set": {
+      "dailyRecords.0.chainId": "missing"
+    },
+    "error": "reference"
+  },
+  {
+    "set": {
+      "dailyRecords.0.amount": -1
+    },
+    "error": "schema"
+  },
+  {
+    "set": {
+      "dailyRecords.0.completed": 1
+    },
+    "error": "schema"
+  },
+  {
+    "set": {
+      "dailyRecords.1.id": "one"
+    },
+    "error": "duplicate"
+  },
+  {
+    "set": {
+      "dailyRecords.1.chainId": "walk"
+    },
+    "error": "snapshot"
+  },
+  {
+    "set": {
+      "chains.1.id": "book"
+    },
+    "error": "duplicate"
+  },
+  {
+    "set": {
+      "chains.0.currentQuantityConfigId": "next"
+    },
+    "error": "current"
+  },
+  {
+    "set": {
+      "chains.0.quantityConfigs.0.chainId": "walk"
+    },
+    "error": "reference"
+  },
+  {
+    "set": {
+      "chains.0.quantityConfigs.1.id": "pages"
+    },
+    "error": "duplicate"
+  },
+  {
+    "set": {
+      "chains.0.name": "   "
+    },
+    "error": "schema"
+  },
+  {
+    "set": {
+      "dailyRecords.2.localDate": "2026-12-27"
+    },
+    "error": "before-start"
+  },
+  {
+    "set": {
+      "settings.accents": {
+        "gone": "pine"
+      }
+    },
+    "error": "reference"
+  },
+  {
+    "set": {
+      "exportedAt": "2026-12-29T00:10:00"
+    },
+    "error": "schema"
+  },
+  {
+    "set": {
+      "dailyRecords.1.localDate": "2026-12-28"
+    },
+    "error": "duplicate"
+  }
+]

@@ -1,0 +1,88 @@
+{
+  "format": "cadence",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-29T00:10:00+03:00",
+  "chains": [
+    {
+      "id": "book",
+      "name": "Kitap oku",
+      "createdAt": "2026-12-28T10:00:00+03:00",
+      "updatedAt": "2026-12-29T00:05:00+03:00",
+      "startDate": "2026-12-28",
+      "state": "active",
+      "currentQuantityConfigId": "pages",
+      "quantityConfigs": [
+        {
+          "id": "pages",
+          "chainId": "book",
+          "effectiveFrom": "2026-12-28",
+          "unitLabel": "sayfa",
+          "target": 50
+        },
+        {
+          "id": "next",
+          "chainId": "book",
+          "effectiveFrom": "2026-12-30",
+          "unitLabel": "sayfa",
+          "target": 30
+        }
+      ]
+    },
+    {
+      "id": "walk",
+      "name": "Yürü",
+      "createdAt": "2026-12-28T10:00:00+03:00",
+      "updatedAt": "2026-12-29T00:05:00+03:00",
+      "startDate": "2026-12-28",
+      "state": "archived",
+      "currentQuantityConfigId": null,
+      "quantityConfigs": []
+    }
+  ],
+  "dailyRecords": [
+    {
+      "id": "one",
+      "chainId": "book",
+      "unitLabelSnapshot": "sayfa",
+      "targetSnapshot": 50,
+      "localDate": "2026-12-28",
+      "completed": true,
+      "amount": 20,
+      "note": "İlk bölüm 📚",
+      "createdAt": "2026-12-28T10:00:00+03:00",
+      "updatedAt": "2026-12-28T10:00:00+03:00"
+    },
+    {
+      "id": "two",
+      "chainId": "book",
+      "unitLabelSnapshot": "sayfa",
+      "targetSnapshot": 50,
+      "localDate": "2026-12-29",
+      "completed": false,
+      "amount": 50.25,
+      "note": null,
+      "createdAt": "2026-12-29T00:05:00+03:00",
+      "updatedAt": "2026-12-29T00:05:00+03:00"
+    },
+    {
+      "id": "three",
+      "chainId": "walk",
+      "localDate": "2026-12-28",
+      "completed": true,
+      "amount": null,
+      "unitLabelSnapshot": null,
+      "targetSnapshot": null,
+      "note": null,
+      "createdAt": "2026-12-28T10:00:00+03:00",
+      "updatedAt": "2026-12-29T00:05:00+03:00"
+    }
+  ],
+  "settings": {
+    "theme": "system",
+    "focusChainId": "book",
+    "accents": {
+      "book": "iris",
+      "walk": "clay"
+    }
+  }
+}
