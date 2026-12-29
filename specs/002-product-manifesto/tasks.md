@@ -12,7 +12,7 @@
 
 - [ ] T001 Review spec.md against .specify/memory/constitution.md and record acceptance in the manifesto PR.
 - [ ] T002 [P] Define an original visual system in DESIGN.md via the design spec. Cover daily links, gaps, history, widget, personalization, light/dark and SC-008.
-- [ ] T003 [P] Document a release APK spike in docs/android-spike.md proving Glance check-in without JS, shared persistence, license inventory and build steps.
+- [x] T003 [P] Document a release APK spike in docs/android-spike.md proving Glance check-in without JS, shared persistence, license inventory and build steps.
 - [ ] T004 Specify schema and migration fixtures in docs/backup-v1.md from contracts/backup.md.
 
 ## Phase 2: Foundation

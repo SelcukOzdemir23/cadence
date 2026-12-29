@@ -1,0 +1,31 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+apply plugin: "org.jetbrains.kotlin.plugin.compose"
+
+react { autolinkLibrariesWithApp() }
+
+android {
+    buildFeatures { compose true }
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.cadencespike"
+    defaultConfig {
+        applicationId "com.cadencespike"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    // Evaluation APK only. Never publish with a debug certificate.
+    buildTypes { release { signingConfig signingConfigs.debug } }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+    implementation("androidx.glance:glance-appwidget:1.2.0")
+}
