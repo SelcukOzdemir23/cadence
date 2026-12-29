@@ -63,7 +63,7 @@ As a user, I create a chain for an action I want to repeat so I can begin tracki
 
 1. Given no chains exist, when I create one with a valid name, then it appears as an active chain and its start date is recorded.
 2. Given a chain exists, when I create another, then each chain keeps independent completion and streak history.
-3. Given a name is empty or exceeds the supported limit, when I save, then the app explains the issue and preserves the entered value for correction.
+3. Given a name is empty after trimming or exceeds 80 Unicode code points, when I save, then the app explains the issue and preserves the entered value for correction.
 
 ### Story 2 — Mark today's action and add context (P1)
 
@@ -98,7 +98,7 @@ As an Android user, I can check chain status and perform a daily check-in from a
 
 **Acceptance scenarios**:
 
-1. Given at least one active chain exists, when I add/configure a widget, then I can select a chain or a useful chain summary to display.
+1. Given at least one active chain exists, when I add/configure a widget, then I can select one active chain per widget.
 2. Given the widget shows an incomplete chain for today, when I use its completion action, then the record is saved and the widget reflects it.
 3. Given widget data is stale or unavailable, when the widget refreshes, then it recovers from persisted app data without losing records.
 
@@ -110,7 +110,7 @@ As a user, I can make a portable backup and restore it so my private history is 
 
 **Acceptance scenarios**:
 
-1. Given chains and history exist, when I export a backup, then a versioned JSON file containing all user-owned data is created through Android's user-controlled file flow.
+1. Given chains and history exist, when I export a backup, then a versioned JSON file containing all chains, records and restorable preferences is created through Android's user-controlled file flow.
 2. Given a valid backup is selected, when I restore it, then the app previews the import and applies it only after user confirmation.
 3. Given a malformed or unsupported backup is selected, when validation fails, then existing data remains unchanged and the error is explained.
 
@@ -137,6 +137,8 @@ As a user, I can make a portable backup and restore it so my private history is 
 - **FR-018**: Design decisions MUST establish a distinct Cadence visual identity and MUST NOT copy another product's screens or brand styling.
 - **FR-019**: Dependencies MUST be open source by default, and each dependency/license MUST be documented. Any closed-source dependency requires a written justification and owner approval.
 
+- **FR-020**: Users MUST be able to rename chains, archive them while retaining history and delete them only after confirming the named chain and loss of its history. Cancel preserves all data. Archived chains MUST reject new check-ins.
+
 ## Edge cases
 
 - App is not opened on the day a chain is missed; the break is derived from local calendar dates, not app-open events.
@@ -154,17 +156,19 @@ As a user, I can make a portable backup and restore it so my private history is 
 - **Daily record**: chain reference, local calendar date, explicit completion state, optional amount, unit and target snapshot, optional note, edit timestamps.
 - **Run period**: a derived uninterrupted span of completed daily records; historical run periods remain inspectable after a break.
 - **Backup**: versioned portable representation of chains, records, and user settings.
-- **Widget configuration**: selected chain(s), display preference, and presentation mode.
+- **Widget configuration**: selected active chain for each widget instance, stored on this device.
 
 ## Success criteria
 
 - **SC-001**: A first-time user can create a chain and mark today's completion without an account and without network access.
 - **SC-002**: A user can reach the daily completion action for an existing chain in no more than two deliberate interactions from the main screen.
 - **SC-003**: For a chain with a missed day, users can identify the break date, prior run, and next action from its detail view without consulting settings.
-- **SC-004**: A JSON backup restored into a clean installation reproduces all chains and daily records exactly, including local dates and optional amounts/notes.
+- **SC-004**: A JSON backup restored into a clean installation reproduces all chains and daily records exactly, including local dates, quantity settings, notes and app preferences. Launcher widget bindings stay device-local.
 - **SC-005**: A widget completion is reflected by the app and widget without creating duplicate daily records.
 - **SC-006**: Core tracking, history, and export work with network access disabled.
-- **SC-007**: All V1 runtime dependencies have an identified open-source license; no undisclosed network/telemetry dependency is present.
+- **SC-007**: Every runtime dependency has a documented license. Any proprietary exception has written justification and owner approval under FR-019. No analytics, advertising or tracking is present.
+
+- **SC-008**: With screen reading enabled, users can identify the date, completion state and action without relying on color. Controls have at least 48 × 48 dp touch areas. At twice the default text size, core actions remain readable and reachable in both themes.
 
 ## Clarifications
 
@@ -177,7 +181,7 @@ As a user, I can make a portable backup and restore it so my private history is 
 ## Assumptions
 
 - Users track personal goals on a single Android device in V1.
-- Local calendar date is the authoritative day boundary; exact travel/timezone policy will be resolved during product clarification.
+- Local calendar date is the authoritative day boundary; stored dates stay fixed when the device zone changes. Returning to a recorded date reuses its entry. The daily logging spec must cover date-line crossings before implementation.
 - Users may complete a chain any time during its local day; an uncompleted day is finalized as missed after the day ends.
 - Amount targets are motivational context only; explicit user completion determines the chain link.
 - Prior run periods are derived from daily records and are not deleted when a chain breaks.

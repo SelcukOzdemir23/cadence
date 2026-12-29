@@ -25,7 +25,7 @@
 
 **Decision**: Use a local SQLite database with explicit schema versioning and transactional writes. Keep app and widget data access behind one repository contract; the widget may invoke native repository operations or a narrow bridge, not maintain separate state.
 
-**Rationale**: Multiple chains, dated configuration snapshots, corrections, and derived streak periods need structured queries and migrations. SQLite is local, offline, and portable through documented export. The precise React Native SQLite package remains a plan implementation choice after license and Android build verification.
+**Rationale**: Multiple chains, dated configuration snapshots, corrections, and derived streak periods need structured queries and migrations. SQLite is local, offline, and portable through documented export. The spike will evaluate a Kotlin-owned SQLite repository shared by both clients. Avoid a second database driver on the JavaScript side.
 
 **Alternatives considered**: Async key-value storage is simpler initially but becomes fragile for history, migrations, and transactional import/restore.
 

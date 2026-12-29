@@ -1,0 +1,23 @@
+# Portable backup v1
+
+Export a consistent UTF-8 JSON snapshot using the system document picker. Explain that this
+file includes notes in plain text. The user chooses its destination.
+
+| Required key | Value |
+| --- | --- |
+| format | `cadence` |
+| schemaVersion | integer 1 |
+| exportedAt | ISO-8601 instant with original local offset |
+| chains | array of Chain values, each with a quantityConfigs array of QuantityConfig values |
+| dailyRecords | array of DailyRecord values |
+| settings | object containing restorable app preferences |
+
+Use the [domain constraints](../data-model.md). Encode local dates as YYYY-MM-DD and
+absent optional values as null. Exclude derived runs and device-specific widget IDs.
+Validate the whole file before showing chain and record counts. Reject unsupported versions,
+invalid references, duplicate IDs or chain/date pairs, and invalid dates or quantities.
+Use the export date in the originating local calendar to check future records. Include
+the original UTC offset in exportedAt for this purpose.
+
+Preview replacement and offer to export current data first. Cancellation or any failure
+leaves current data intact. After confirmed atomic replacement, derive runs and refresh widgets.

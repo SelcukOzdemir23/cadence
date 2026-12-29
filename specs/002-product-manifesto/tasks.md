@@ -4,25 +4,25 @@
 
 **Prerequisites**: plan.md, spec.md, research.md, data-model.md, quickstart.md.
 
-**Tests**: No test implementation tasks are listed here; the user has not requested test work. Verification scenarios are documented in quickstart.md and should be specified as implementation features require.
+**Delivery**: This is a roadmap. Open a separate numbered Spec Kit branch and PR per feature. Carry the relevant IDs into its own spec, plan and tasks before implementation. Each checkpoint requires evidence in the feature PR.
 
 ## Phase 1: Product definition and technical validation
 
 **Purpose**: Turn the product direction into reviewable, implementable feature boundaries before application code begins.
 
-- [ ] T001 Review and accept the product manifesto, V1 boundaries, constitution, and open source/privacy commitments.
-- [ ] T002 [P] Create a separate design feature spec for the original visual system, chain visualization, core screens, widget presentation, accessibility, and customization.
-- [ ] T003 [P] Create an Android technical spike spec to validate React Native release build, Kotlin Glance widget check-in, local persistence bridge, GitHub Release artifact, and dependency licenses.
-- [ ] T004 Create a data contract spec for versioned JSON export/restore, migration behavior, validation, and transactional safety.
+- [ ] T001 Review spec.md against .specify/memory/constitution.md and record acceptance in the manifesto PR.
+- [ ] T002 [P] Define an original visual system in DESIGN.md via the design spec. Cover daily links, gaps, history, widget, personalization, light/dark and SC-008.
+- [ ] T003 [P] Document a release APK spike in docs/android-spike.md proving Glance check-in without JS, shared persistence, license inventory and build steps.
+- [ ] T004 Specify schema and migration fixtures in docs/backup-v1.md from contracts/backup.md.
 
 ## Phase 2: Foundation
 
 **Purpose**: Establish shared app structure and data foundation required by all user journeys.
 
-- [ ] T005 Establish the Android app project, navigation shell, localization baseline, and dependency/license inventory according to the accepted technical spike.
-- [ ] T006 Implement local database schema and migrations for Chain, quantity configuration history, DailyRecord, and backup metadata, using data-model.md as the canonical field reference.
-- [ ] T007 Implement the chain repository and local-date domain service as the single source of truth for app and widget state.
-- [ ] T008 Configure GitHub Actions for source-based Android build and attach release artifacts to version tags, without adding proprietary services.
+- [ ] T005 Set up Android, navigation in app/index.tsx, strings and accessible theme preferences in src/shared/ and license inventory in docs/licenses.md after T002–T003.
+- [ ] T006 Implement schema and migrations in android/app/src/main/java/data/Database.kt following data-model.md Chain.id, Chain.name, Chain.createdAt, Chain.updatedAt, Chain.startDate, Chain.state, Chain.currentQuantityConfigId, QuantityConfig.id, QuantityConfig.chainId, QuantityConfig.effectiveFrom, QuantityConfig.unitLabel, QuantityConfig.target and DailyRecord.id, DailyRecord.chainId, DailyRecord.localDate, DailyRecord.completed, DailyRecord.amount, DailyRecord.unitLabelSnapshot, DailyRecord.targetSnapshot, DailyRecord.note, DailyRecord.createdAt, DailyRecord.updatedAt.
+- [ ] T007 Implement shared writes, stable local dates, run derivation and typed access in android/app/src/main/java/data/ChainRepository.kt and src/data/chains.ts. Keep yesterday’s run through today until the day closes.
+- [ ] T008 [P] Configure .github/workflows/android.yml for PR builds and candidate artifacts. Reserve publication for T027.
 
 ## Phase 3: User Story 1 — Start a chain (P1)
 
@@ -30,8 +30,8 @@
 
 **Independent Test**: Create two chains and verify each has an independent identity, lifecycle, and today's status.
 
-- [ ] T009 [US1] Implement chain creation, validation, rename, archive, and guarded delete flows in `src/features/chains/`.
-- [ ] T010 [US1] Implement the chain collection and empty state using the approved design spec.
+- [ ] T009 [US1] Implement creation, name validation, rename, archive and confirmed deletion in src/features/chains/Editor.tsx. Reject writes to archived chains.
+- [ ] T010 [US1] Present independent chains, empty state and today status in app/index.tsx.
 
 ## Phase 4: User Story 2 — Mark today's action and add context (P1)
 
@@ -39,10 +39,10 @@
 
 **Independent Test**: Mark a daily record complete with and without an amount, including a below-target completion.
 
-- [ ] T011 [US2] Implement explicit daily completion and idempotent one-record-per-chain-per-local-date behavior in `src/features/chains/`.
-- [ ] T012 [US2] Implement optional quantity/note entry and persist the effective unit/target snapshot for that date.
-- [ ] T013 [US2] Implement forward-only quantity configuration changes while retaining historical record context.
-- [ ] T014 [US2] Implement chain detail's current-day state, current run, longest run, and recent history using the design spec.
+- [ ] T011 [US2] Implement explicit completion within two actions in src/features/chains/CheckIn.tsx. Duplicate writes preserve existing details.
+- [ ] T012 [US2] Capture optional amounts, unit presets, custom labels and notes in src/features/chains/Entry.tsx. Snapshot the applicable unit and target even below goal.
+- [ ] T013 [US2] Schedule changes from tomorrow in src/features/chains/Quantity.tsx. Preserve historical values and use date-effective settings for backfills.
+- [ ] T014 [US2] Show today, current and longest runs and recent history in src/features/chains/Detail.tsx using T007.
 
 ## Phase 5: User Story 3 — Understand a broken chain and resume (P1)
 
@@ -50,9 +50,9 @@
 
 **Independent Test**: Leave a scheduled day incomplete, advance local date, inspect the break and resume with a new completion.
 
-- [ ] T015 [US3] Implement run derivation from daily records, breaking a run on an uncompleted planned date.
-- [ ] T016 [US3] Implement historical run-period visualization and non-shaming break/resume messaging.
-- [ ] T017 [US3] Implement historical correction impact preview and confirmed run recomputation.
+- [ ] T015 [US3] Show missed local dates and earlier runs in src/features/history/Timeline.tsx using T007. Exclude today from missed days.
+- [ ] T016 [US3] Present factual recovery guidance and resume action in src/features/history/Resume.tsx.
+- [ ] T017 [US3] Preview affected dates and resulting runs in src/features/history/Correction.tsx. Recompute after confirmation only.
 
 ## Phase 6: User Story 4 — Use the home-screen widget (P1)
 
@@ -60,9 +60,9 @@
 
 **Independent Test**: Add/configure widget, complete from it, and verify state after app/widget process restart.
 
-- [ ] T018 [US4] Implement Glance widget receiver, layouts, empty state, configuration, and accessible labels in `android/app/src/main/java/`.
-- [ ] T019 [US4] Connect widget completion actions to the shared local repository and refresh widget state after app or widget changes.
-- [ ] T020 [US4] Add widget preview assets and supported size metadata in `android/app/src/main/res/`.
+- [ ] T018 [US4] Implement Glance receiver, configuration, labels and empty state in android/app/src/main/java/widget/ChainWidget.kt per data-model.md WidgetConfig.widgetId and WidgetConfig.chainId.
+- [ ] T019 [US4] Apply T007 completion from android/app/src/main/java/widget/Complete.kt. Reject stale dates, refresh matching instances after writes and handle missing bindings per plan.md.
+- [ ] T020 [P] [US4] Add preview and supported sizes in android/app/src/main/res/xml/chain_widget.xml and android/app/src/main/res/drawable/.
 
 ## Phase 7: User Story 5 — Export and restore my data (P1)
 
@@ -70,18 +70,18 @@
 
 **Independent Test**: Export, clear local state, restore, and compare all chain and history data.
 
-- [ ] T021 [US5] Implement versioned JSON serialization for chains, quantity history, daily records, and restorable settings in `src/features/backup/`.
-- [ ] T022 [US5] Implement import validation, preview, explicit confirmation, and atomic restore through Android document picker APIs.
-- [ ] T023 [US5] Implement clear, actionable errors for malformed, duplicate, invalid-date, and unsupported-version backups.
+- [ ] T021 [US5] Export via system picker in src/features/backup/Export.ts following contracts/backup.md and data-model.md Backup.format, Backup.schemaVersion, Backup.exportedAt, Backup.chains, Backup.dailyRecords, Backup.settings.
+- [ ] T022 [US5] Implement picker, full validation, replacement preview and confirmed atomic restore in src/features/backup/Restore.ts and android/app/src/main/java/data/Restore.kt.
+- [ ] T023 [US5] Explain rejected files and recovery in src/features/backup/Errors.tsx without exposing note contents.
 
 ## Phase 8: Release readiness
 
 **Purpose**: Verify privacy, portability, Android behavior, and product completeness.
 
-- [ ] T024 [P] Document build, install, privacy, dependency licenses, backup schema, and GitHub Release process in README and `docs/`.
-- [ ] T025 Verify the quickstart scenarios on emulator and a physical Android device, including offline mode and widget actions.
-- [ ] T026 Review every runtime dependency and release permission; remove undocumented telemetry, advertising, proprietary SDKs, or network requirements.
-- [ ] T027 Create a GitHub Release with source tag, signed APK, checksum, and human-readable release notes.
+- [ ] T024 [P] Document build, privacy, license inventory, backup and release process in README.md and docs/RELEASING.md.
+- [ ] T025 Record domain, migration, backup and device evidence against quickstart.md in docs/validation.md, including SC-001–SC-008 and plan.md performance targets.
+- [ ] T026 Audit release permissions and docs/licenses.md. Record owner-approved exceptions and remove analytics, ads, tracking and undocumented dependencies.
+- [ ] T027 After T024–T026 publish a signed APK, checksum and source tag through GitHub Releases with CHANGELOG.md notes.
 
 ## Dependencies and delivery order
 
@@ -92,6 +92,10 @@
 - User Story 4 depends on the repository contract and Android technical spike.
 - User Story 5 depends on stable domain and persistence schema.
 - Release readiness follows all V1 stories.
+
+## Parallel examples
+
+After T005, T008 can overlap T006–T007. With stable repository interfaces, US1 editor and collection (T009/T010), US2 entry and detail (T012/T014), US3 timeline and recovery (T015/T016), US4 receiver and preview (T018/T020), and US5 export and restore (T021/T022) can be developed independently within their respective phases. Integrate each pair before its checkpoint.
 
 ## MVP strategy
 
