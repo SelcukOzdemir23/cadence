@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="826" font-family="Inter, sans-serif"><title>Zincir listesi ve açılışa sabitlenmiş kitap zinciri</title><rect width="840" height="826" fill="#e6e6df"/>
+<g transform="translate(24 0)">
+<text x="6" y="36" font-size="16" fill="#52605a" font-weight="600" text-anchor="start">01    Bugün</text>
+<rect x="0" y="58" width="380" height="738" rx="34" fill="#fcfcf7"/>
+<text x="28" y="115" font-size="16" fill="#182722" font-weight="500" text-anchor="start">29 Aralık Salı</text>
+<text x="28" y="170" font-size="40" fill="#182722" font-weight="700" text-anchor="start">Zincirlerim</text>
+<text x="350" y="166" font-size="34" fill="#006a56" font-weight="500" text-anchor="end">＋</text>
+<text x="46" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">23</text>
+<text x="94" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">24</text>
+<text x="142" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">25</text>
+<text x="190" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">26</text>
+<text x="238" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">27</text>
+<text x="286" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">28</text>
+<text x="334" y="225" font-size="14" fill="#006a56" font-weight="650" text-anchor="middle">29</text>
+<text x="28" y="266" font-size="22" fill="#182722" font-weight="650" text-anchor="start">Kitap oku</text>
+<text x="352" y="266" font-size="18" fill="#006a56" font-weight="650" text-anchor="end">12 gün</text>
+<circle cx="46" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M40 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="94" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M88 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="108" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="142" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M136 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="156" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="190" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M184 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="204" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="238" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M232 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="252" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="286" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M280 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="334" cy="307" r="15" fill="#fcfcf7" stroke="#006a56" stroke-width="2"/>
+<rect x="327" y="329" width="14" height="3" rx="1" fill="#006a56"/>
+<text x="28" y="371" font-size="15" fill="#52605a" font-weight="500" text-anchor="start">20 / 50 sayfa</text>
+<rect x="218" y="340" width="138" height="48" rx="16" fill="#006a56"/>
+<text x="287" y="370" font-size="15" fill="#fcfcf7" font-weight="650" text-anchor="middle">Tamamla</text>
+<rect x="26" y="410" width="328" height="1" rx="0" fill="#d9ddd6"/>
+<text x="28" y="444" font-size="22" fill="#182722" font-weight="650" text-anchor="start">Yürü</text>
+<text x="352" y="444" font-size="18" fill="#93431e" font-weight="650" text-anchor="end">4 gün</text>
+<circle cx="46" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M40 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="481" width="20" height="8" rx="0" fill="#93431e"/>
+<circle cx="94" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M88 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="142" cy="485" r="11" fill="#fcfcf7" stroke="#52605a" stroke-width="2"/>
+<rect x="137" y="484" width="10" height="2" rx="1" fill="#52605a"/>
+<circle cx="190" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M184 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="204" y="481" width="20" height="8" rx="0" fill="#93431e"/>
+<circle cx="238" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M232 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="252" y="481" width="20" height="8" rx="0" fill="#93431e"/>
+<circle cx="286" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M280 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="300" y="481" width="20" height="8" rx="0" fill="#93431e"/>
+<circle cx="334" cy="485" r="15" fill="#93431e" stroke="#93431e" stroke-width="2"/>
+<path d="M328 485l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="327" y="507" width="14" height="3" rx="1" fill="#93431e"/>
+<text x="28" y="549" font-size="15" fill="#52605a" font-weight="500" text-anchor="start">35 dakika</text>
+<text x="287" y="548" font-size="15" fill="#93431e" font-weight="650" text-anchor="middle">Tamamlandı</text>
+<rect x="26" y="588" width="328" height="1" rx="0" fill="#d9ddd6"/>
+<text x="28" y="622" font-size="22" fill="#182722" font-weight="650" text-anchor="start">Gitar çalış</text>
+<text x="352" y="622" font-size="18" fill="#4e548d" font-weight="650" text-anchor="end">2 gün</text>
+<circle cx="46" cy="663" r="15" fill="#4e548d" stroke="#4e548d" stroke-width="2"/>
+<path d="M40 663l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="659" width="20" height="8" rx="0" fill="#4e548d"/>
+<circle cx="94" cy="663" r="15" fill="#4e548d" stroke="#4e548d" stroke-width="2"/>
+<path d="M88 663l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="108" y="659" width="20" height="8" rx="0" fill="#4e548d"/>
+<circle cx="142" cy="663" r="15" fill="#4e548d" stroke="#4e548d" stroke-width="2"/>
+<path d="M136 663l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="190" cy="663" r="11" fill="#fcfcf7" stroke="#52605a" stroke-width="2"/>
+<rect x="185" y="662" width="10" height="2" rx="1" fill="#52605a"/>
+<circle cx="238" cy="663" r="15" fill="#4e548d" stroke="#4e548d" stroke-width="2"/>
+<path d="M232 663l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="252" y="659" width="20" height="8" rx="0" fill="#4e548d"/>
+<circle cx="286" cy="663" r="15" fill="#4e548d" stroke="#4e548d" stroke-width="2"/>
+<path d="M280 663l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="334" cy="663" r="15" fill="#fcfcf7" stroke="#4e548d" stroke-width="2"/>
+<rect x="327" y="685" width="14" height="3" rx="1" fill="#4e548d"/>
+<text x="28" y="727" font-size="15" fill="#52605a" font-weight="500" text-anchor="start">Bugün açık</text>
+<rect x="218" y="696" width="138" height="48" rx="16" fill="#4e548d"/>
+<text x="287" y="726" font-size="15" fill="#fcfcf7" font-weight="650" text-anchor="middle">Tamamla</text>
+</g>
+<g transform="translate(436 0)">
+<text x="6" y="36" font-size="16" fill="#52605a" font-weight="600">02    Odak · Açılışa sabitlenmiş</text>
+<rect x="0" y="58" width="380" height="738" rx="34" fill="#fcfcf7"/>
+<text x="26" y="111" font-size="17" fill="#006a56" font-weight="650">‹  Zincirlerim</text>
+<text x="325" y="110" font-size="18" fill="#182722" font-weight="500">•••</text>
+<text x="26" y="172" font-size="38" fill="#182722" font-weight="700">Kitap oku</text>
+<text x="23" y="272" font-size="84" fill="#006a56" font-weight="700">12</text>
+<text x="131" y="270" font-size="27" fill="#006a56" font-weight="500">gün</text>
+<text x="244" y="264" font-size="15" fill="#182722" font-weight="500">Rekor 18 gün</text>
+<g transform="translate(0 104)">
+<text x="46" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">23</text>
+<text x="94" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">24</text>
+<text x="142" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">25</text>
+<text x="190" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">26</text>
+<text x="238" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">27</text>
+<text x="286" y="225" font-size="14" fill="#52605a" font-weight="650" text-anchor="middle">28</text>
+<text x="334" y="225" font-size="14" fill="#006a56" font-weight="650" text-anchor="middle">29</text>
+</g>
+<g transform="translate(0 64)">
+<circle cx="46" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M40 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="60" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="94" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M88 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="108" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="142" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M136 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="156" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="190" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M184 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="204" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="238" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M232 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="252" y="303" width="20" height="8" rx="0" fill="#006a56"/>
+<circle cx="286" cy="307" r="15" fill="#006a56" stroke="#006a56" stroke-width="2"/>
+<path d="M280 307l4 4 8-9" stroke="#fcfcf7" fill="none" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="334" cy="307" r="15" fill="#fcfcf7" stroke="#006a56" stroke-width="2"/>
+<rect x="327" y="329" width="14" height="3" rx="1" fill="#006a56"/>
+</g>
+<text x="27" y="463" font-size="16" fill="#52605a" font-weight="500">29 Aralık Salı</text>
+<text x="26" y="509" font-size="35" fill="#182722" font-weight="700">20</text>
+<text x="79" y="508" font-size="21" fill="#182722" font-weight="500">/ 50 sayfa</text>
+<text x="267" y="504" font-size="17" fill="#006a56" font-weight="600">Düzenle</text>
+<rect x="27" y="537" width="326" height="58" rx="16" fill="#006a56"/>
+<text x="104" y="573" font-size="18" fill="#fcfcf7" font-weight="650">Bugünü tamamla</text>
+<text x="27" y="654" font-size="22" fill="#182722" font-weight="650">Geçmiş</text>
+<text x="27" y="702" font-size="16" fill="#182722" font-weight="500">17–28 Aralık</text>
+<text x="290" y="702" font-size="16" fill="#006a56" font-weight="650">12 gün</text>
+<text x="27" y="748" font-size="16" fill="#182722" font-weight="500">16 Aralık</text>
+<text x="250" y="748" font-size="16" fill="#52605a" font-weight="500">Zincir kırıldı</text>
+</g></svg>

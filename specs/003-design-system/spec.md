@@ -4,6 +4,12 @@
 
 **Input** [V1 manifesto](../002-product-manifesto/spec.md), T002. Define the visual language and reviewable interaction states for daily use. Deliver design guidance, screen examples and widget layouts. Runtime implementation belongs to later features.
 
+## Clarifications
+
+### Session 2026-12-29
+
+- Q: Which home views should V1 offer? → A: Offer list and focus if lightweight. Reuse chain detail for focus. Fall back to list as the only home view if a second experience would be required.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 — Find today's link (P1)
@@ -17,6 +23,9 @@ I want to see which chains need attention and finish one without losing my place
 1. Given no chains, when I open Cadence, then I can name my first chain and defer all optional settings.
 2. Given a 12-day run through yesterday, when I mark today, then I see 13 with a new link and a way to undo. Other chains retain their state.
 3. Given all chains complete, when I return, then I see today's marks and can inspect a day without dismissing a celebration.
+
+4. Given the list, when I open a chain and choose “Açılışta bu zinciri göster”, then the next normal launch opens that detail at today. Simply visiting another chain leaves this choice unchanged.
+5. Given a focused launch, when I tap “Zincirlerim”, then I reach all chains in one action. Choosing “Açılışta listeyi göster” restores list launches.
 
 ### User Story 2 — Record effort and understand a gap (P1)
 
@@ -55,6 +64,9 @@ I want my chains to remain identifiable across themes, font sizes and assistive 
 
 ### Edge Cases
 
+- If the chosen chain is archived, deleted or missing after restore, clear the preference and open the list or first-use state. Never silently select another chain.
+- Widget navigation opens its own chain without changing the normal launch preference.
+
 - An unfinished today keeps yesterday's count until local midnight. Future days cannot be marked.
 - If saving fails, retain entered values, restore the previous count and offer retry.
 - An archived chain stays readable. Delete names the chain and loss of history before confirmation.
@@ -73,12 +85,15 @@ I want my chains to remain identifiable across themes, font sizes and assistive 
 - **FR-007** Specify reading order, labels, focus after actions and enlarged text layouts for each flow. Cover backup, restore, failures and destructive confirmation.
 - **FR-008** Provide original Turkish examples including first use, mixed progress, all done, broken and resumed runs. Keep the daily action free of promotional copy and guilt.
 
+- **FR-009** Default to the list. Allow one existing active chain detail as the launch view. Reuse the same history, entry controls and completion rules. No additional dashboard or gesture-only navigation.
+
 ### Key Entities
 
 - **Link** One local date in a chain, its status and optional amount. Today is an independent attribute.
 - **Run** Consecutive completed links with a start and end date.
 - **Widget** One device-local active selection. Status follows the same dated record.
 - **Appearance** App theme and chain accent, independent of history.
+- **Launch preference** List or one active chain reference, included in restorable settings.
 
 ## Success Criteria *(mandatory)*
 
@@ -88,6 +103,8 @@ I want my chains to remain identifiable across themes, font sizes and assistive 
 - **SC-002** Reviewers can identify today's status, the gap date and both run lengths in Story 2 without a color legend.
 - **SC-003** Core actions have at least 48 × 48 dp targets and remain reachable at 200% text on a 320 dp screen. Normal text contrast reaches 4.5 to 1 in both themes.
 - **SC-004** Every example pairs its visual state with a spoken equivalent. Each widget example excludes notes and agrees with the matching app count.
+
+- **SC-005** From either launch choice, today's completion is within two actions. Returning from focus to the list takes one action. Both views agree after undo and cold launch.
 
 ## Assumptions
 
