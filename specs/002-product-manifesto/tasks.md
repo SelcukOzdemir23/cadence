@@ -11,7 +11,7 @@
 **Purpose**: Turn the product direction into reviewable, implementable feature boundaries before application code begins.
 
 - [ ] T001 Review spec.md against .specify/memory/constitution.md and record acceptance in the manifesto PR.
-- [ ] T002 [P] Define an original visual system in DESIGN.md via the design spec. Cover daily links, gaps, history, widget, personalization, light/dark and SC-008.
+- [x] T002 [P] Define an original visual system in DESIGN.md via the design spec. Cover daily links, gaps, history, widget, personalization, light/dark and SC-008.
 - [x] T003 [P] Document a release APK spike in docs/android-spike.md proving Glance check-in without JS, shared persistence, license inventory and build steps.
 - [x] T004 Specify schema and migration fixtures in docs/backup-v1.md from contracts/backup.md.
 
@@ -19,7 +19,7 @@
 
 **Purpose**: Establish shared app structure and data foundation required by all user journeys.
 
-- [ ] T005 Set up Android, navigation in app/index.tsx, strings and accessible theme preferences in src/shared/ and license inventory in docs/licenses.md after T002–T003.
+- [x] T005 Set up Android, navigation in app/index.tsx, strings and accessible theme preferences in src/shared/ and license inventory in docs/licenses.md after T002–T003.
 - [ ] T006 Implement schema and migrations in android/app/src/main/java/data/Database.kt following data-model.md Chain.id, Chain.name, Chain.createdAt, Chain.updatedAt, Chain.startDate, Chain.state, Chain.currentQuantityConfigId, QuantityConfig.id, QuantityConfig.chainId, QuantityConfig.effectiveFrom, QuantityConfig.unitLabel, QuantityConfig.target and DailyRecord.id, DailyRecord.chainId, DailyRecord.localDate, DailyRecord.completed, DailyRecord.amount, DailyRecord.unitLabelSnapshot, DailyRecord.targetSnapshot, DailyRecord.note, DailyRecord.createdAt, DailyRecord.updatedAt.
 - [ ] T007 Implement shared writes, stable local dates, run derivation and typed access in android/app/src/main/java/data/ChainRepository.kt and src/data/chains.ts. Keep yesterday’s run through today until the day closes.
 - [ ] T008 [P] Configure .github/workflows/android.yml for PR builds and candidate artifacts. Reserve publication for T027.

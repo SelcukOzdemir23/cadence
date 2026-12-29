@@ -1,0 +1,25 @@
+# Cadence dependency inventory · T005
+
+No runtime or build dependency was added for navigation, Turkish labels, appearance or the seven-day view. Android supplies SharedPreferences, SQLite and calendar operations.
+
+| Direct component | License | Evidence |
+| --- | --- | --- |
+| React 19.2.3 and React Native 0.85.3 | MIT | package-lock.json and installed package licenses |
+| React Native Android and Hermes | MIT | React Native distribution |
+| AndroidX Glance AppWidget 1.2.0 | Apache-2.0 | Maven POM |
+| React Native community template 0.85.3 | MIT | [notice](react-native-template-LICENSE) |
+| Kotlin and Compose compiler 2.1.20 | Apache-2.0 | Kotlin distribution |
+| Gradle 9.3.1 wrapper and Android Gradle Plugin | Apache-2.0 | Wrapper headers and Android tools |
+| SQLite in Android | Public domain | Platform implementation |
+| TypeScript | Apache-2.0 | npm lockfile |
+| React types, Babel, React Native CLI and presets | MIT | npm lockfile |
+
+## Review evidence and remaining work
+
+The T005 lockfile contains 528 dependency entries with declared licenses. Only the private root package lacks a license field. Count declarations locally with
+
+```sh
+node -e 'const counts = {}; for (const [path,p] of Object.entries(require("./package-lock.json").packages)) if (path) counts[p.license] = (counts[p.license] || 0) + 1; console.log(counts)'
+```
+
+These include caniuse-lite data (CC-BY-4.0). Preserve applicable attributions for redistributed material. Lockfile entries include build tools. They do not establish which code ships inside the APK. Before publishing, audit resolved Gradle and npm transitives, assemble notices for shipped artifacts, confirm the project license and check the signing and source distribution steps. See [spike evidence](android-spike.md).

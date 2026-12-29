@@ -5,6 +5,7 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
@@ -17,6 +18,25 @@ class DayStore(context: Context) : SQLiteOpenHelper(context, "sample.db", null, 
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
         error("Missing migration from $oldVersion to $newVersion")
+    }
+
+    fun recent(today: Day): List<Day> {
+        val format = SimpleDateFormat("yyyy-MM-dd", Locale.US)
+        val calendar = Calendar.getInstance().apply {
+            time = requireNotNull(format.parse(today.date))
+            add(Calendar.DAY_OF_MONTH, -6)
+        }
+        val dates = List(7) {
+            format.format(calendar.time).also { calendar.add(Calendar.DAY_OF_MONTH, 1) }
+        }
+        val marked = mutableSetOf<String>()
+        readableDatabase.rawQuery(
+            "SELECT day FROM completion WHERE day BETWEEN ? AND ?",
+            arrayOf(dates.first(), today.date)
+        ).use { rows ->
+            while (rows.moveToNext()) marked.add(rows.getString(0))
+        }
+        return dates.map { Day(it, it in marked) }
     }
 
     fun today(displayedDay: String? = null): Day {
