@@ -3,17 +3,16 @@ import {Pressable, Text, View, useWindowDimensions} from 'react-native';
 import type {Chain} from '../../data/chains';
 import {Week} from '../../shared/Week';
 import {Colors} from '../../shared/theme';
-import {interval, tr} from '../../shared/tr';
+import {CheckIn} from './CheckIn';
+import {Detail} from './Detail';
+import {tr} from '../../shared/tr';
 
-type Props = {chain: Chain; open?: () => void; mark: () => void; busy: boolean};
+type Props = {edit: () => void; adjust: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
 
-export function ChainRow({chain, open, mark, busy}: Props) {
+export function ChainRow({chain, open, mark, busy, edit, adjust}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
   const narrow = width <= 320 || fontScale > 1.35;
-  const today = chain.days[chain.days.length - 1];
-  const status = !today.tracked ? tr.empty : today.completed ? tr.done : tr.open;
-  const action = today.completed ? tr.undo : tr.complete;
   const count = chain.current + ' ' + tr.day;
   const text = {fontSize: 16, color: c.secondary};
   return (
@@ -35,34 +34,8 @@ export function ChainRow({chain, open, mark, busy}: Props) {
         </View>
       )}
       <Week days={chain.days} />
-      <View style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
-        justifyContent: 'space-between', columnGap: 12}}>
-        <Text accessibilityLiveRegion="polite" style={text}>{tr.today} · {status}</Text>
-        {today.tracked && (
-          <Pressable accessibilityRole="button" accessibilityLabel={chain.name + ', ' + action}
-            disabled={busy} onPress={mark}
-            style={({pressed}) => ({minHeight: 48, minWidth: today.completed ? 64 : 124, paddingHorizontal: 16, borderRadius: 14,
-              backgroundColor: today.completed ? 'transparent' : c.accent, justifyContent: 'center',
-              opacity: pressed ? 0.55 : 1})}>
-            <Text style={{color: today.completed ? c.accent : c.surface, textAlign: 'center',
-              fontSize: 16, fontWeight: '600'}}>{action}</Text>
-          </Pressable>
-        )}
-      </View>
-      {!open && chain.periods.length > 0 && (
-        <View style={{marginTop: 24, gap: 12}}>
-          <Text accessibilityRole="header" style={{fontSize: 22, color: c.ink, fontWeight: '600'}}>
-            {tr.history}
-          </Text>
-          {chain.periods.map(period => (
-            <View key={period.start} accessible style={{flexDirection: 'row', flexWrap: 'wrap',
-              justifyContent: 'space-between', gap: 8, paddingVertical: 8}}>
-              <Text style={{...text, color: c.ink}}>{interval(period.start, period.end)}</Text>
-              <Text style={{...text, color: c.accent, fontWeight: '600'}}>{period.length} {tr.day}</Text>
-            </View>
-          ))}
-        </View>
-      )}
+      <CheckIn chain={chain} mark={mark} busy={busy} edit={edit} />
+      {!open && <Detail chain={chain} edit={edit} adjust={adjust} />}
     </View>
   );
 }

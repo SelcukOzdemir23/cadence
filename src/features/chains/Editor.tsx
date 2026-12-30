@@ -2,12 +2,16 @@ import React, {useContext, useState} from 'react';
 import {Text, TextInput} from 'react-native';
 import {Colors} from '../../shared/theme';
 import {Action} from '../../shared/Action';
+import type {Goal} from '../../data/chains';
+import {Quantity, blank, useGoal} from './Quantity';
 import {tr} from '../../shared/tr';
 
-type Props = {initialName?: string; onSave: (name: string) => Promise<void>};
+type Props = {initialName?: string; onSave: (name: string, goal: Goal) => Promise<void>};
 
 export function Editor({initialName, onSave}: Props) {
   const c = useContext(Colors);
+  const [expanded, expand] = useState(false);
+  const draft = useGoal();
   const [name, change] = useState(initialName ?? '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -21,10 +25,11 @@ export function Editor({initialName, onSave}: Props) {
     }
     setBusy(true);
     try {
-      await onSave(value);
-    } catch {
+      await onSave(value, expanded ? draft.read() : blank);
+    } catch (e) {
       setBusy(false);
-      setError(tr.createError);
+      setError(e instanceof Error && [tr.invalidUnit, tr.invalidAmount].includes(e.message)
+        ? e.message : tr.createError);
     }
   }
 
@@ -37,6 +42,8 @@ export function Editor({initialName, onSave}: Props) {
         onChangeText={text => {change(text); setError('');}}
         style={{color: c.ink, fontSize: 22, minHeight: 56, paddingHorizontal: 0,
           borderBottomWidth: 2, borderColor: c.accent}} />
+      {!initialName && (expanded ? <Quantity draft={draft} />
+        : <Action title={tr.configure} onPress={() => expand(true)} />)}
       {error ? <Text accessibilityRole="alert" style={{color: c.ink, fontSize: 16}}>{error}</Text> : null}
       <Action primary title={initialName ? tr.save : tr.create} onPress={submit} disabled={busy} />
     </>
