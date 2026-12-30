@@ -1,4 +1,5 @@
 export const tr = {
+  backup: 'Yedekleme',
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
   unit: 'Birim', noUnit: 'Birimsiz', custom: 'Özel', invalidUnit: 'Bir birim adı yaz.',
   target: 'Günlük hedef (isteğe bağlı)', goal: 'Hedef', amount: 'Miktar', note: 'Not (isteğe bağlı)',

@@ -17,7 +17,7 @@ data class Archived(val id: String, val name: String, val total: Int, val last: 
 data class Snapshot(val today: LocalDate, val chains: List<Chain>, val archived: List<Archived>)
 
 class ChainRepository(private val helper: Database, private val clock: () -> LocalDate = { LocalDate.now() }) {
-    private fun <T> transaction(block: SQLiteDatabase.(LocalDate) -> T): T {
+    internal fun <T> transaction(block: SQLiteDatabase.(LocalDate) -> T): T {
         val db = helper.writableDatabase
         db.beginTransaction()
         try {
@@ -27,6 +27,13 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         } finally {
             db.endTransaction()
         }
+    }
+
+    fun settings() = transaction { readSettings() }
+
+    fun saveSettings(values: Map<String, String>) = transaction {
+        delete("settings", null, null)
+        for ((key, value) in values) execSQL("INSERT INTO settings VALUES(?,?)", arrayOf(key, value))
     }
 
     private fun validatedName(input: String): String {
@@ -56,6 +63,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun setArchived(id: String, archived: Boolean) = transaction {
+        if (archived) delete("settings", "key='focusChainId' AND value=?", arrayOf(id))
         val state = if (archived) "archived" else "active"
         val values = android.content.ContentValues().apply {
             put("state", state)
@@ -65,6 +73,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun deleteConfirmed(id: String, name: String) = transaction {
+        delete("settings", "(key='focusChainId' AND value=?) OR key=?", arrayOf(id, "accent:$id"))
         check(delete("chains", "id=? AND name=?", arrayOf(id, name)) == 1)
     }
 

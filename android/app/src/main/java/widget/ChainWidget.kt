@@ -39,8 +39,8 @@ internal suspend fun load(context: Context, id: GlanceId) = withContext(Dispatch
         val data = context.chains.read()
         val key = context.key(id)
         val selected = context.bindings().getString(key, null)
-        val prefs = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
-        val accent = prefs.getString("accent:$selected", prefs.getString("accent", "pine"))
+        val prefs = context.chains.settings()
+        val accent = prefs["accent:$selected"] ?: prefs["accent"]
         Display(data, data.chains.find { it.id == selected && key !in picking }, key in failed, accent)
     }.getOrNull()
 }
