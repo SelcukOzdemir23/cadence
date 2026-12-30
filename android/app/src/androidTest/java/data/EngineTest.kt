@@ -10,6 +10,25 @@ class EngineTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val start = LocalDate.parse("2024-02-28")
 
+    @Test fun widgetReplayAndStaleActions() {
+        Database(context, null).use { db ->
+            val repo = ChainRepository(db) { start }
+            val a = repo.create("Oku", "sayfa", "50")
+            val b = repo.create("Gitar")
+            repo.saveEntry(a, start.toString(), "20", "Private")
+            widget.complete(repo, b, a, start.toString())
+            widget.complete(repo, a, a, start.minusDays(1).toString())
+            assertTrue(repo.read().chains.all { it.current == 0 })
+            repeat(2) { widget.complete(repo, a, a, start.toString()) }
+            val chain = repo.read().chains.first()
+            assertEquals(1, chain.current)
+            assertEquals("Private", chain.entry.note)
+            assertEquals("20", chain.entry.amount)
+            assertEquals(0, repo.read().chains.last().current)
+            db.readableDatabase.rawQuery("SELECT * FROM records", null).use { assertEquals(1, it.count) }
+        }
+    }
+
     @Test fun renameAndArchiveKeepIdentityAndHistory() {
         Database(context, null).use { helper ->
             var today = start

@@ -67,6 +67,7 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                     if (value is String) editor.putString("accent:$id", value)
                 }
                 check(editor.commit())
+                refreshWidgets(context)
                 result.resolve(null)
             } catch (error: Exception) {
                 result.reject("PREFERENCES", error)
