@@ -1,5 +1,6 @@
 package com.cadencespike
 
+import android.app.AlertDialog
 import com.facebook.react.BaseReactPackage
 import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
@@ -81,6 +82,14 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         }
         Arguments.createMap().apply {
             putString("today", snapshot.today.toString())
+            putArray("archived", Arguments.createArray().apply {
+                for (item in snapshot.archived) pushMap(Arguments.createMap().apply {
+                    putString("id", item.id)
+                    putString("name", item.name)
+                    putInt("total", item.total)
+                    putString("last", item.last)
+                })
+            })
             putArray("chains", Arguments.createArray().apply {
                 for (chain in snapshot.chains) pushMap(Arguments.createMap().apply {
                     putString("id", chain.id)
@@ -111,6 +120,53 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
 
     @ReactMethod fun create(name: String, result: Promise) = command(result, true) {
         context.chains.create(name)
+    }
+
+    @ReactMethod fun rename(id: String, name: String, result: Promise) = command(result, true) {
+        context.chains.rename(id, name)
+        null
+    }
+
+    private fun clearSelections(id: String, deleted: Boolean) {
+        val editor = preferences.edit()
+        if (preferences.getString("focusChainId", null) == id) editor.remove("focusChainId")
+        if (deleted) editor.remove("accent:$id")
+        editor.apply()
+        context.clearWidgetBindings(id)
+    }
+
+    @ReactMethod fun setArchived(id: String, archived: Boolean, result: Promise) =
+        command(result, true) {
+            context.chains.setArchived(id, archived)
+            if (archived) clearSelections(id, deleted = false)
+            null
+        }
+
+    @ReactMethod fun confirmDeletion(id: String, name: String, result: Promise) {
+        context.runOnUiQueueThread {
+            val activity = context.currentActivity
+            if (activity == null || activity.isFinishing || activity.isDestroyed) {
+                result.reject("NO_ACTIVITY", "Cannot show confirmation")
+                return@runOnUiQueueThread
+            }
+            val dialog = AlertDialog.Builder(activity)
+                .setTitle("Zinciri sil")
+                .setMessage("“$name” ve tüm geçmişi silinsin mi? Bu işlem geri alınamaz.")
+                .setNegativeButton("Vazgeç") { _, _ -> result.resolve(false) }
+                .setOnCancelListener { result.resolve(false) }
+                .setPositiveButton("Sil") { _, _ ->
+                    command(result, true) {
+                        context.chains.deleteConfirmed(id, name)
+                        clearSelections(id, deleted = true)
+                        true
+                    }
+                }.show()
+            dialog.getButton(AlertDialog.BUTTON_POSITIVE).setAllCaps(false)
+            dialog.getButton(AlertDialog.BUTTON_NEGATIVE).apply {
+                setAllCaps(false)
+                requestFocusFromTouch()
+            }
+        }
     }
 
     @ReactMethod fun mark(id: String, date: String, completed: Boolean, result: Promise) =

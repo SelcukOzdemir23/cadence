@@ -30,8 +30,8 @@
 
 **Independent Test**: Create two chains and verify each has an independent identity, lifecycle, and today's status.
 
-- [ ] T009 [US1] Implement creation, name validation, rename, archive and confirmed deletion in src/features/chains/Editor.tsx. Reject writes to archived chains.
-- [ ] T010 [US1] Present independent chains, empty state and today status in app/index.tsx.
+- [x] T009 [US1] Implement creation, name validation, rename, archive and confirmed deletion in src/features/chains/Editor.tsx. Reject writes to archived chains.
+- [x] T010 [US1] Present independent chains, empty state and today status in app/index.tsx.
 
 ## Phase 4: User Story 2 — Mark today's action and add context (P1)
 

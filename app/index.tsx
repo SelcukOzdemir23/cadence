@@ -3,22 +3,26 @@ import {
   AccessibilityInfo, AppState, BackHandler, Pressable, ScrollView, StatusBar,
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
-import {store, type Chain, type Snapshot} from '../src/data/chains';
+import {store, type Chain, type Identity, type Snapshot} from '../src/data/chains';
 import {ChainRow} from '../src/features/chains/ChainRow';
+import {Archive} from '../src/features/chains/Archive';
 import {Editor} from '../src/features/chains/Editor';
 import {Appearance} from '../src/shared/Appearance';
 import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
+type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options';
+
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
   const [selected, select] = useState<string | null>(null);
-  const [page, navigate] = useState<'chains' | 'create' | 'appearance'>('chains');
+  const [page, navigate] = useState<Page>('chains');
   const [saving, setSaving] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const [operationError, setOperationError] = useState(false);
   const latest = useRef(0);
   const scroll = useRef<ScrollView>(null);
   const revealNew = useRef(false);
@@ -59,6 +63,43 @@ export default function App() {
     await refresh();
     revealNew.current = true;
     navigate('chains');
+  }
+
+  async function rename(name: string) {
+    if (!detail) return;
+    await store.rename(detail.id, name);
+    await refresh();
+    navigate('chains');
+  }
+
+  async function manage(item: Identity, action: 'archive' | 'restore' | 'delete') {
+    if (saving) return;
+    setOperationError(false);
+    setSaving(true);
+    try {
+      if (action === 'delete') {
+        if (!await store.confirmDeletion(item.id, item.name)) return;
+      } else {
+        await store.setArchived(item.id, action === 'archive');
+      }
+      select(null);
+      navigate('chains');
+      await refresh();
+      setPrefs(await store.loadPreferences());
+    } catch {
+      setOperationError(true);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function back() {
+    setOperationError(false);
+    if (page === 'rename' || (page === 'appearance' && detail)) navigate('options');
+    else if (page !== 'chains') navigate('chains');
+    else if (selected) select(null);
+    else return false;
+    return true;
   }
 
   async function mark(chain: Chain) {
@@ -106,18 +147,17 @@ export default function App() {
   }, [prefs, snapshot]);
 
   useEffect(() => {
-    const listener = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (page !== 'chains') navigate('chains');
-      else if (selected) select(null);
-      else return false;
-      return true;
-    });
+    const listener = BackHandler.addEventListener('hardwareBackPress', back);
     return () => listener.remove();
-  }, [page, selected]);
+  }, [page, selected, detail]);
 
   const empty = snapshot?.chains.length === 0;
-  const heading = page === 'appearance' ? tr.appearance : page === 'create'
-    ? empty ? tr.first : tr.newChain : detail?.name ?? tr.list;
+  const hasArchive = Boolean(snapshot?.archived.length);
+  const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
+  const heading = {
+    appearance: tr.appearance, create: createTitle, rename: tr.rename,
+    archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
+  }[page];
   const compact = width <= 320 || fontScale > 1.35;
   const body = {color: c.secondary, fontSize: 16};
   const pinned = detail ? detail.id === focusChainId : Boolean(focusChainId);
@@ -144,11 +184,12 @@ export default function App() {
           <>
             <View style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
               justifyContent: 'space-between', columnGap: 12}}>
-              {page !== 'chains' ? <Action title={page === 'create' ? tr.cancel : tr.back}
-                onPress={() => navigate('chains')} />
+              {page !== 'chains' ? <Action title={page === 'create' || page === 'rename' ? tr.cancel : tr.back}
+                onPress={back} />
                 : detail ? <Action title={tr.list} onPress={() => select(null)} />
                 : <Text style={body}>{label(snapshot.today)}</Text>}
-              {page === 'chains' && <Action title={tr.appearance} onPress={() => navigate('appearance')} />}
+              {page === 'chains' && <Action title={detail ? tr.options : tr.appearance}
+                onPress={() => navigate(detail ? 'options' : 'appearance')} />}
             </View>
             <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
               <Text accessibilityRole="header" style={{flex: 1, fontSize: compact ? 26 : 40,
@@ -162,21 +203,43 @@ export default function App() {
                 </Pressable>
               )}
             </View>
+            {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
             {page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
-              : page === 'create' ? <Editor onCreate={create} />
-              : empty ? <Action primary title={tr.first} onPress={() => navigate('create')} />
-              : (
+              : page === 'create' ? <Editor onSave={create} />
+              : page === 'rename' && detail ? <Editor initialName={detail.name} onSave={rename} />
+              : page === 'archive' ? (
+                <Archive items={snapshot.archived} busy={saving}
+                  restore={item => manage(item, 'restore')} remove={item => manage(item, 'delete')} />
+              ) : page === 'options' && detail ? (
                 <>
+                  <Action disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
+                  <Action disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
+                  <Action disabled={saving} title={pinned ? tr.reset : tr.pin}
+                    onPress={() => save({...prefs, focusChainId: pinned ? null : detail.id})} />
+                  <View style={{borderTopWidth: 1, borderColor: c.line, paddingTop: 16}}>
+                    <Text style={body}>{tr.archiveHint}</Text>
+                    <Action disabled={saving} title={tr.archive} onPress={() => manage(detail, 'archive')} />
+                  </View>
+                  <Action disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
+                </>
+              ) : (
+                <>
+                  {empty && <Action primary title={hasArchive ? tr.noActive : tr.first}
+                    onPress={() => navigate('create')} />}
                   {(detail ? [detail] : snapshot.chains).map(chain => (
                     <Colors.Provider key={chain.id} value={palette(dark, prefs.accents[chain.id] ?? accent)}>
                       <ChainRow chain={chain} busy={saving}
-                      open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
+                        open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
                     </Colors.Provider>
                   ))}
-                  {(detail || pinned) && (
-                    <Action disabled={saving} title={pinned ? tr.reset : tr.pin}
-                      onPress={() => save({...prefs, focusChainId: pinned ? null : selected})} />
+                  {!detail && hasArchive && (
+                    <Action title={tr.archives + ' (' + snapshot.archived.length + ')'}
+                      onPress={() => navigate('archive')} />
+                  )}
+                  {!detail && pinned && (
+                    <Action disabled={saving} title={tr.reset}
+                      onPress={() => save({...prefs, focusChainId: null})} />
                   )}
                 </>
               )}
