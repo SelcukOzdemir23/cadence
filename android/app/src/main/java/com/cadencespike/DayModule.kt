@@ -26,30 +26,37 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
 
     override fun getName() = "CadenceDay"
 
-    override fun invalidate() {
-        scope.cancel()
-        super.invalidate()
+    private val documents = Documents(context, scope)
+
+    @ReactMethod fun chooseBackup(export: Boolean, result: Promise) = documents.choose(export, result)
+    @ReactMethod fun discardBackup() = documents.discard()
+    @ReactMethod fun restoreBackup(token: String, result: Promise) {
+        pending.set(null)
+        documents.restore(token, result)
     }
 
-    private val preferences by lazy {
-        context.getSharedPreferences("appearance", android.content.Context.MODE_PRIVATE)
+    override fun invalidate() {
+        scope.cancel()
+        documents.close()
+        super.invalidate()
     }
 
     @ReactMethod
     fun loadPreferences(result: Promise) {
         scope.launch {
             try {
+                val preferences = context.chains.settings()
                 result.resolve(Arguments.createMap().apply {
-                    putString("theme", preferences.getString("theme", "system"))
-                    putString("accent", preferences.getString("accent", "pine"))
+                    putString("theme", preferences["theme"] ?: "system")
+                    putString("accent", preferences["accent"] ?: "pine")
                     putMap("accents", Arguments.createMap().apply {
-                        for ((key, value) in preferences.all) {
-                            if (key.startsWith("accent:") && value is String) {
+                        for ((key, value) in preferences) {
+                            if (key.startsWith("accent:")) {
                                 putString(key.removePrefix("accent:"), value)
                             }
                         }
                     })
-                    putString("focusChainId", preferences.getString("focusChainId", null))
+                    putString("focusChainId", preferences["focusChainId"])
                 })
             } catch (error: Exception) {
                 result.reject("PREFERENCES", error)
@@ -61,12 +68,12 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
     fun savePreferences(theme: String, accent: String, focus: String?, accents: ReadableMap, result: Promise) {
         scope.launch {
             try {
-                val editor = preferences.edit().putString("theme", theme)
-                    .putString("accent", accent).putString("focusChainId", focus)
+                val settings = mutableMapOf("theme" to theme, "accent" to accent)
+                focus?.let { settings["focusChainId"] = it }
                 for ((id, value) in accents.toHashMap()) {
-                    if (value is String) editor.putString("accent:$id", value)
+                    if (value is String) settings["accent:$id"] = value
                 }
-                check(editor.commit())
+                context.chains.saveSettings(settings)
                 refreshWidgets(context)
                 result.resolve(null)
             } catch (error: Exception) {
@@ -199,18 +206,10 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         null
     }
 
-    private fun clearSelections(id: String, deleted: Boolean) {
-        val editor = preferences.edit()
-        if (preferences.getString("focusChainId", null) == id) editor.remove("focusChainId")
-        if (deleted) editor.remove("accent:$id")
-        editor.apply()
-        context.clearWidgetBindings(id)
-    }
-
     @ReactMethod fun setArchived(id: String, archived: Boolean, result: Promise) =
         command(result, true) {
             context.chains.setArchived(id, archived)
-            if (archived) clearSelections(id, deleted = false)
+            if (archived) context.clearWidgetBindings(id)
             null
         }
 
@@ -229,7 +228,7 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 .setPositiveButton("Sil") { _, _ ->
                     command(result, true) {
                         context.chains.deleteConfirmed(id, name)
-                        clearSelections(id, deleted = true)
+                        context.clearWidgetBindings(id)
                         true
                     }
                 }.show()

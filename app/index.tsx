@@ -4,6 +4,7 @@ import {
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
 import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
+import {Backup} from '../src/features/backup/Backup';
 import {Timeline} from '../src/features/history/Timeline';
 import {ChainRow} from '../src/features/chains/ChainRow';
 import {Archive} from '../src/features/chains/Archive';
@@ -15,7 +16,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = 'backup' | 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -122,6 +123,7 @@ export default function App() {
   }
 
   function back() {
+    if (page === 'backup' && saving) return true;
     setOperationError(false);
     if (page === 'rename' || (page === 'appearance' && detail)) navigate('options');
     else if (page !== 'chains') navigate('chains');
@@ -186,12 +188,13 @@ export default function App() {
   useEffect(() => {
     const listener = BackHandler.addEventListener('hardwareBackPress', back);
     return () => listener.remove();
-  }, [page, selected, detail]);
+  }, [page, selected, detail, saving]);
 
   const empty = snapshot?.chains.length === 0;
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
+    backup: tr.backup,
     history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -243,7 +246,15 @@ export default function App() {
             </View>
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
-            {page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
+            {page === 'backup' ? <Backup busy={saving} setBusy={setSaving} restored={() => {
+              setSnapshot(undefined);
+              setPrefs(undefined);
+              select(null);
+              navigate('chains');
+              start();
+              AccessibilityInfo.announceForAccessibility('Yedek geri yüklendi.');
+            }} />
+              : page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
               : page === 'history' && detail ? <Timeline chain={detail} today={snapshot.today}
                   refresh={refresh} edit={() => edit(detail, 'entry')} />
               : page === 'entry' && editing ? <Entry chain={editing}
@@ -284,6 +295,7 @@ export default function App() {
                     <Action title={tr.archives + ' (' + snapshot.archived.length + ')'}
                       onPress={() => navigate('archive')} />
                   )}
+                  {!detail && <Action title={tr.backup} onPress={() => navigate('backup')} />}
                   {!detail && pinned && (
                     <Action disabled={saving} title={tr.reset}
                       onPress={() => save({...prefs, focusChainId: null})} />

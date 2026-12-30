@@ -4,16 +4,16 @@ import android.content.Context
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
-class Database(context: Context, name: String? = "cadence.db") :
-    SQLiteOpenHelper(context, name, null, 2) {
+class Database(private val context: Context, private val name: String? = "cadence.db") :
+    SQLiteOpenHelper(context, name, null, 3) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
 
-    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 2)
+    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 3)
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        require(newVersion <= 2)
+        require(newVersion <= 3)
         if (oldVersion < 1) {
             db.execSQL("""CREATE TABLE chains(
                 id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 80),
@@ -32,6 +32,26 @@ class Database(context: Context, name: String? = "cadence.db") :
             db.execSQL("ALTER TABLE chains ADD COLUMN currentQuantityConfigId TEXT REFERENCES quantities(id) ON DELETE SET NULL")
             for (field in listOf("amount", "unitLabelSnapshot", "targetSnapshot", "note")) {
                 db.execSQL("ALTER TABLE records ADD COLUMN $field TEXT")
+            }
+        }
+        if (oldVersion < 3 && newVersion >= 3) {
+            db.execSQL("CREATE TABLE settings(key TEXT PRIMARY KEY NOT NULL, value TEXT NOT NULL)")
+            if (oldVersion > 0 && name == "cadence.db") {
+                val old = context.getSharedPreferences("appearance", Context.MODE_PRIVATE)
+                for ((key, value) in old.all) {
+                    if (value !is String) continue
+                    val keep = when {
+                        key == "theme" || key == "accent" -> true
+                        key == "focusChainId" -> db.rawQuery(
+                            "SELECT 1 FROM chains WHERE id=? AND state='active'", arrayOf(value)
+                        ).use { it.moveToFirst() }
+                        key.startsWith("accent:") -> db.rawQuery(
+                            "SELECT 1 FROM chains WHERE id=?", arrayOf(key.removePrefix("accent:"))
+                        ).use { it.moveToFirst() }
+                        else -> false
+                    }
+                    if (keep) db.execSQL("INSERT INTO settings VALUES(?,?)", arrayOf(key, value))
+                }
             }
         }
     }

@@ -70,9 +70,9 @@
 
 **Independent Test**: Export, clear local state, restore, and compare all chain and history data.
 
-- [ ] T021 [US5] Export via system picker in src/features/backup/Export.ts following contracts/backup.md and data-model.md Backup.format, Backup.schemaVersion, Backup.exportedAt, Backup.chains, Backup.dailyRecords, Backup.settings.
-- [ ] T022 [US5] Implement picker, full validation, replacement preview and confirmed atomic restore in src/features/backup/Restore.ts and android/app/src/main/java/data/Restore.kt.
-- [ ] T023 [US5] Explain rejected files and recovery in src/features/backup/Errors.tsx without exposing note contents.
+- [x] T021 [US5] Export via system picker in android/app/src/main/java/data/Backup.kt and android/app/src/main/java/com/cadencespike/Documents.kt following contracts/backup.md and data-model.md Backup.format, Backup.schemaVersion, Backup.exportedAt, Backup.chains, Backup.dailyRecords, Backup.settings.
+- [x] T022 [US5] Implement picker, full validation, replacement preview and confirmed atomic restore in src/features/backup/Backup.tsx and android/app/src/main/java/data/Restore.kt.
+- [x] T023 [US5] Explain rejected files and recovery in src/features/backup/Backup.tsx without exposing note contents.
 
 ## Phase 8: Release readiness
 
