@@ -60,9 +60,9 @@
 
 **Independent Test**: Add/configure widget, complete from it, and verify state after app/widget process restart.
 
-- [ ] T018 [US4] Implement Glance receiver, configuration, labels and empty state in android/app/src/main/java/widget/ChainWidget.kt per data-model.md WidgetConfig.widgetId and WidgetConfig.chainId.
-- [ ] T019 [US4] Apply T007 completion from android/app/src/main/java/widget/Complete.kt. Reject stale dates, refresh matching instances after writes and handle missing bindings per plan.md.
-- [ ] T020 [P] [US4] Add preview and supported sizes in android/app/src/main/res/xml/chain_widget.xml and android/app/src/main/res/drawable/.
+- [x] T018 [US4] Implement Glance receiver, configuration, labels and empty state in android/app/src/main/java/widget/ChainWidget.kt per data-model.md WidgetConfig.widgetId and WidgetConfig.chainId.
+- [x] T019 [US4] Apply T007 completion from android/app/src/main/java/widget/Complete.kt. Reject stale dates, refresh matching instances after writes and handle missing bindings per plan.md.
+- [x] T020 [P] [US4] Add preview and supported sizes in android/app/src/main/res/xml/day_widget.xml and android/app/src/main/res/drawable/.
 
 ## Phase 7: User Story 5 — Export and restore my data (P1)
 

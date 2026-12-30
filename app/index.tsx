@@ -1,6 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, AppState, BackHandler, Pressable, ScrollView, StatusBar,
+  AccessibilityInfo, AppState, BackHandler, Linking, Pressable, ScrollView, StatusBar,
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
 import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
@@ -38,11 +38,23 @@ export default function App() {
 
   const c = palette(dark, (detail && prefs?.accents[detail.id]) ?? accent);
 
+  const pendingChain = useRef<string | null>(null);
+
+  function widgetId(url: string | null) {
+    return /^cadence:\/\/chain\/([a-f0-9-]{36})$/.exec(url ?? '')?.[1] ?? null;
+  }
+
   async function refresh() {
     const request = ++latest.current;
     try {
       const data = await store.read();
       if (request === latest.current) {
+        const id = pendingChain.current;
+        pendingChain.current = null;
+        if (id && data.chains.some(chain => chain.id === id)) {
+          select(id);
+          navigate('chains');
+        }
         setSnapshot(data);
         setError(false);
       }
@@ -149,7 +161,16 @@ export default function App() {
     }
   }
 
-  useEffect(() => {start();}, []);
+  useEffect(() => {
+    const listener = Linking.addEventListener('url', ({url}) => {
+      pendingChain.current = widgetId(url);
+      refresh();
+    });
+    Linking.getInitialURL().then(url => {
+      pendingChain.current ??= widgetId(url);
+    }).catch(() => {}).finally(start);
+    return () => listener.remove();
+  }, []);
 
   useEffect(() => {
     if (!prefs) return;
