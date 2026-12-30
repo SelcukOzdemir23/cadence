@@ -34,6 +34,13 @@ private val dateKey = ActionParameters.Key<String>("displayedDay")
 private val chainKey = ActionParameters.Key<String>("chain")
 private val selectKey = ActionParameters.Key<Boolean>("select")
 private fun Context.bindings() = getSharedPreferences("widgetBindings", Context.MODE_PRIVATE)
+
+fun Context.clearWidgetBindings(id: String) {
+    val bindings = bindings()
+    val editor = bindings.edit()
+    bindings.all.filterValues { it == id }.keys.forEach { editor.remove(it) }
+    editor.apply()
+}
 private fun Context.key(id: GlanceId) = GlanceAppWidgetManager(this).getAppWidgetId(id).toString()
 
 class DayReceiver : GlanceAppWidgetReceiver() {

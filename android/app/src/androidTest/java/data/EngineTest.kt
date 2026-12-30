@@ -10,6 +10,58 @@ class EngineTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val start = LocalDate.parse("2024-02-28")
 
+    @Test fun renameAndArchiveKeepIdentityAndHistory() {
+        Database(context, null).use { helper ->
+            var today = start
+            val repo = ChainRepository(helper) { today }
+            val first = repo.create("Oku")
+            val second = repo.create("Oku")
+            repo.mark(first, today.toString(), true)
+            assertTrue(runCatching { repo.rename(first, " ") }.isFailure)
+            repo.rename(first, "  Kitap  ")
+            assertEquals(listOf("Kitap", "Oku"), repo.read().chains.map { it.name })
+            repo.setArchived(first, true)
+            today = start.plusDays(1)
+            repo.mark(first, today.toString(), true)
+            assertTrue(runCatching { repo.schedule(first, "sayfa", "10") }.isFailure)
+            assertTrue(runCatching { repo.rename(first, "Değişti") }.isFailure)
+            assertEquals(second, repo.read().chains.single().id)
+            val archive = repo.read().archived.single()
+            assertEquals(first, archive.id)
+            assertEquals(1, archive.total)
+            assertEquals(start.toString(), archive.last)
+            repo.setArchived(first, false)
+            val restored = repo.read().chains.first()
+            assertEquals(first, restored.id)
+            assertEquals(setOf(start), restored.recent)
+        }
+    }
+
+    @Test fun deleteChecksNameAndOnlyCascadesSelectedIdentity() {
+        Database(context, null).use { helper ->
+            var today = start
+            val repo = ChainRepository(helper) { today }
+            val ids = List(2) { repo.create("Oku") }
+            ids.forEach { repo.schedule(it, "sayfa", "50") }
+            today = start.plusDays(1)
+            ids.forEach { repo.mark(it, today.toString(), true) }
+            assertEquals(2, repo.read().chains.size)
+            assertTrue(runCatching { repo.deleteConfirmed(ids.first(), "Eski ad") }.isFailure)
+            assertEquals(2, repo.read().chains.size)
+            repo.setArchived(ids.first(), true)
+            repo.deleteConfirmed(ids.first(), "Oku")
+            assertTrue(repo.read().archived.isEmpty())
+            assertEquals(ids.last(), repo.read().chains.single().id)
+            for (table in listOf("records", "quantities")) {
+                helper.readableDatabase.rawQuery("SELECT chainId FROM $table", null).use {
+                    assertEquals(1, it.count)
+                    assertTrue(it.moveToFirst())
+                    assertEquals(ids.last(), it.getString(0))
+                }
+            }
+        }
+    }
+
     @Test fun migrationKeepsOldMarks() {
         SQLiteDatabase.create(null).use { db ->
             val helper = Database(context, null)

@@ -1,5 +1,10 @@
 export const tr = {
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
+  options: 'Zincir seçenekleri', rename: 'Adını değiştir', save: 'Kaydet',
+  archive: 'Arşivle', archives: 'Arşiv', restore: 'Arşivden çıkar', remove: 'Zinciri sil',
+  archiveHint: 'Arşivde geçmişin korunur. Bu sürede boş kalan günler zinciri kırar.',
+  last: 'Son kayıt', total: 'Tamamlanan gün', noActive: 'Yeni zincir oluştur',
+  failed: 'İşlem tamamlanamadı. Tekrar dene.',
   detail: 'Zincir ayrıntısını aç', appearance: 'Görünüm', back: 'Geri',
   theme: 'Tema', system: 'Sistem', light: 'Açık', dark: 'Koyu',
   accent: 'Zincir rengi', pine: 'Çam', clay: 'Kil', iris: 'İris',

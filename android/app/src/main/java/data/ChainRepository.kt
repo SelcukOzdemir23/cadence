@@ -9,7 +9,8 @@ import java.util.UUID
 data class Chain(val id: String, val name: String, val start: LocalDate,
                  val current: Int, val longest: Int, val recent: Set<LocalDate>,
                  val periods: List<Period>)
-data class Snapshot(val today: LocalDate, val chains: List<Chain>)
+data class Archived(val id: String, val name: String, val total: Int, val last: String?)
+data class Snapshot(val today: LocalDate, val chains: List<Chain>, val archived: List<Archived>)
 
 class ChainRepository(private val helper: Database, private val clock: () -> LocalDate = { LocalDate.now() }) {
     private fun <T> transaction(block: SQLiteDatabase.(LocalDate) -> T): T {
@@ -24,14 +25,40 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         }
     }
 
-    fun create(input: String): String = transaction { today ->
+    private fun validatedName(input: String): String {
         val name = input.trim()
         require(name.codePointCount(0, name.length) in 1..80 && '\u0000' !in name)
+        return name
+    }
+
+    fun create(input: String): String = transaction { today ->
+        val name = validatedName(input)
         val id = UUID.randomUUID().toString()
         val now = Instant.now().toString()
         execSQL("INSERT INTO chains(id,name,createdAt,updatedAt,startDate,state) VALUES(?,?,?,?,?,'active')",
             arrayOf(id, name, now, now, today.toString()))
         id
+    }
+
+    fun rename(id: String, input: String) = transaction {
+        val values = android.content.ContentValues().apply {
+            put("name", validatedName(input))
+            put("updatedAt", Instant.now().toString())
+        }
+        check(update("chains", values, "id=? AND state='active'", arrayOf(id)) == 1)
+    }
+
+    fun setArchived(id: String, archived: Boolean) = transaction {
+        val state = if (archived) "archived" else "active"
+        val values = android.content.ContentValues().apply {
+            put("state", state)
+            put("updatedAt", Instant.now().toString())
+        }
+        check(update("chains", values, "id=? AND state<>?", arrayOf(id, state)) == 1)
+    }
+
+    fun deleteConfirmed(id: String, name: String) = transaction {
+        check(delete("chains", "id=? AND name=?", arrayOf(id, name)) == 1)
     }
 
     private fun SQLiteDatabase.active(id: String, date: String) =
@@ -85,6 +112,14 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
                     stats.current, stats.longest, dates.takeLast(7).toSet(), stats.periods.takeLast(3).reversed()))
             }
         }
-        Snapshot(today, chains)
+        val archived = mutableListOf<Archived>()
+        rawQuery("""SELECT c.id, c.name, COUNT(r.id), MAX(r.localDate)
+            FROM chains c LEFT JOIN records r ON c.id=r.chainId AND r.completed=1
+            WHERE c.state='archived' GROUP BY c.id ORDER BY c.updatedAt DESC""", null).use { rows ->
+            while (rows.moveToNext()) {
+                archived.add(Archived(rows.getString(0), rows.getString(1), rows.getInt(2), rows.getString(3)))
+            }
+        }
+        Snapshot(today, chains, archived)
     }
 }
