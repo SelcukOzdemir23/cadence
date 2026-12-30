@@ -27,3 +27,6 @@ These include caniuse-lite data (CC-BY-4.0). Preserve applicable attributions fo
 ## T006–007 additions
 
 Android core library desugaring 2.1.5 supplies java.time on API 24–25 (OpenJDK-derived code under GPLv2 with Classpath Exception, retain bundled third-party notices). AndroidX Test runner 1.6.2 and AndroidX test-ext JUnit 1.2.1 are Apache-2.0 test tooling. JUnit 4 is EPL-1.0 test tooling. Verify transitive notices before distribution.
+
+## 013 · Android UI
+The direct additions react-native-safe-area-context 5.11.1 and react-native-svg 15.16.2 are MIT licensed. The twelve additional transitive packages in package-lock.json declare BSD-2-Clause, BSD-3-Clause, MIT, ISC or CC0-1.0. Icons and the chain strip use original local paths. No runtime font or icon service is used.

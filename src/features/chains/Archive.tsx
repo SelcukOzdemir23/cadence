@@ -27,7 +27,7 @@ export function Archive({items, busy, restore, remove}: Props) {
           {item.last && <Text style={body}>{tr.last} · {interval(item.last, item.last)}</Text>}
           <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 12}}>
             <Action title={tr.restore} disabled={busy} onPress={() => restore(item)} />
-            <Action title={tr.remove} disabled={busy} onPress={() => remove(item)} />
+            <Action danger title={tr.remove} disabled={busy} onPress={() => remove(item)} />
           </View>
         </View>
       ))}
