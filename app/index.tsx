@@ -1,9 +1,12 @@
-import React, {useEffect, useRef, useState} from 'react';
+import React, {useCallback, useEffect, useRef, useState} from 'react';
 import {
-  AccessibilityInfo, AppState, BackHandler, Linking, Pressable, ScrollView, StatusBar,
+  AccessibilityInfo, AppState, BackHandler, Linking, ScrollView, StatusBar,
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
 import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
+import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native-safe-area-context';
+import {Home} from '../src/features/chains/Home';
+import {IconButton} from '../src/shared/Icon';
 import {Backup} from '../src/features/backup/Backup';
 import {Timeline} from '../src/features/history/Timeline';
 import {ChainRow} from '../src/features/chains/ChainRow';
@@ -16,7 +19,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = 'backup' | 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = 'settings' | 'backup' | 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -29,8 +32,8 @@ export default function App() {
   const [saveError, setSaveError] = useState(false);
   const [operationError, setOperationError] = useState(false);
   const latest = useRef(0);
-  const scroll = useRef<ScrollView>(null);
-  const revealNew = useRef(false);
+  const [reveal, revealNew] = useState(false);
+  const revealed = useCallback(() => revealNew(false), []);
   const system = useColorScheme();
   const {fontScale, width} = useWindowDimensions();
   const {theme, accent, focusChainId} = prefs ?? defaults;
@@ -45,7 +48,7 @@ export default function App() {
     return /^cadence:\/\/chain\/([a-f0-9-]{36})$/.exec(url ?? '')?.[1] ?? null;
   }
 
-  async function refresh() {
+  const refresh = useCallback(async () => {
     const request = ++latest.current;
     try {
       const data = await store.read();
@@ -62,7 +65,7 @@ export default function App() {
     } catch {
       if (request === latest.current) setError(true);
     }
-  }
+  }, []);
 
   async function start() {
     try {
@@ -78,7 +81,7 @@ export default function App() {
   async function create(name: string, goal: Goal) {
     await store.create(name, goal.unit, goal.target);
     await refresh();
-    revealNew.current = true;
+    revealNew(true);
     navigate('chains');
   }
 
@@ -125,14 +128,15 @@ export default function App() {
   function back() {
     if (page === 'backup' && saving) return true;
     setOperationError(false);
-    if (page === 'rename' || (page === 'appearance' && detail)) navigate('options');
+    if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
+    else if (page === 'backup' || page === 'archive' || page === 'appearance') navigate('settings');
     else if (page !== 'chains') navigate('chains');
     else if (selected) select(null);
     else return false;
     return true;
   }
 
-  async function mark(chain: Chain) {
+  const mark = useCallback(async (chain: Chain) => {
     if (saving) return;
     const day = chain.days[chain.days.length - 1];
     setSaving(true);
@@ -144,7 +148,16 @@ export default function App() {
     } finally {
       setSaving(false);
     }
-  }
+  }, [saving, refresh]);
+
+  const act = useCallback((chain: Chain, target: 'detail' | 'history' | 'entry' | 'mark') => {
+    if (target === 'mark') mark(chain);
+    else if (target === 'entry') edit(chain, 'entry');
+    else {
+      select(chain.id);
+      if (target === 'history') navigate('history');
+    }
+  }, [mark]);
 
   async function save(next: Preferences) {
     if (saving) return;
@@ -194,7 +207,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    backup: tr.backup,
+    settings: tr.settings, backup: tr.backup,
     history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -203,18 +216,25 @@ export default function App() {
   const body = {color: c.secondary, fontSize: 16};
   const pinned = detail ? detail.id === focusChainId : Boolean(focusChainId);
 
+  const home = !error && prefs && snapshot && page === 'chains' && !detail;
   return (
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
     <Colors.Provider value={c}>
       <StatusBar backgroundColor={c.surface} barStyle={dark ? 'light-content' : 'dark-content'} />
-      <ScrollView key={page + selected} ref={scroll} style={{backgroundColor: c.surface}}
+      <SafeAreaView style={{flex: 1, backgroundColor: c.surface}}>
+      <View style={{flex: 1}}>
+      {prefs && snapshot && (
+        <View style={{flex: 1}} pointerEvents={home ? 'auto' : 'none'}
+          importantForAccessibility={home ? 'auto' : 'no-hide-descendants'}>
+          <Home data={snapshot} settings={prefs} dark={dark} busy={saving} act={act}
+            create={() => navigate('create')} configure={() => navigate('settings')}
+            reveal={!!home && reveal} revealed={revealed} />
+        </View>
+      )}
+      {!home && <ScrollView key={page + selected} style={{backgroundColor: c.surface, position: 'absolute',
+        top: 0, left: 0, right: 0, bottom: 0}}
         keyboardShouldPersistTaps="handled"
-        onContentSizeChange={() => {
-          if (revealNew.current && page === 'chains') {
-            revealNew.current = false;
-            scroll.current?.scrollToEnd({animated: false});
-          }
-        }}
-        contentContainerStyle={{paddingHorizontal: 24, paddingTop: 44, paddingBottom: 80,
+        contentContainerStyle={{paddingHorizontal: width < 360 ? 16 : 24, paddingTop: 8, paddingBottom: 48,
           gap: 12, maxWidth: 600, width: '100%', alignSelf: 'center'}}>
         {error ? (
           <>
@@ -223,30 +243,27 @@ export default function App() {
           </>
         ) : !prefs || !snapshot ? <Text style={body}>{tr.loading}</Text> : (
           <>
-            <View style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center',
-              justifyContent: 'space-between', columnGap: 12}}>
-              {page !== 'chains' ? <Action title={page === 'create' || page === 'rename' ? tr.cancel : tr.back}
-                onPress={back} />
-                : detail ? <Action title={tr.list} onPress={() => select(null)} />
-                : <Text style={body}>{label(snapshot.today)}</Text>}
-              {page === 'chains' && <Action title={detail ? tr.options : tr.appearance}
-                onPress={() => navigate(detail ? 'options' : 'appearance')} />}
+            <View style={{flexDirection: 'row', alignItems: 'center', marginHorizontal: -10}}>
+              <IconButton name="back" title={page === 'chains' ? tr.list : tr.back} onPress={back} />
+              <View style={{flex: 1}}>
+                {page === 'chains' && <Text style={{...body, textAlign: 'center'}}>{label(snapshot.today)}</Text>}
+              </View>
+              {page === 'chains' && <IconButton name="more" title={tr.options} onPress={() => navigate('options')} />}
             </View>
-            <View style={{flexDirection: 'row', alignItems: 'center', gap: 8}}>
-              <Text accessibilityRole="header" style={{flex: 1, fontSize: compact ? 26 : 40,
-                fontWeight: '700', color: c.ink}}>{heading}</Text>
-              {page === 'chains' && !detail && !empty && (
-                <Pressable accessibilityRole="button" accessibilityLabel={tr.newChain}
-                  onPress={() => navigate('create')}
-                  style={{width: 48, height: 48, alignItems: 'center', justifyContent: 'center'}}>
-                  <View style={{width: 24, height: 3, backgroundColor: c.accent}} />
-                  <View style={{position: 'absolute', width: 3, height: 24, backgroundColor: c.accent}} />
-                </Pressable>
-              )}
-            </View>
+            <Text accessibilityRole="header" style={{fontSize: compact ? 28 : 36, marginBottom: 8,
+              letterSpacing: -0.9, fontWeight: '700', color: c.ink}}>{heading}</Text>
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
-            {page === 'backup' ? <Backup busy={saving} setBusy={setSaving} restored={() => {
+            {page === 'settings' ? (
+              <>
+                <Action icon="appearance" next title={tr.appearance} onPress={() => navigate('appearance')} />
+                <Action icon="backup" next title={tr.backup} onPress={() => navigate('backup')} />
+                {hasArchive && <Action icon="archive" next title={tr.archives + ' (' + snapshot.archived.length + ')'}
+                  onPress={() => navigate('archive')} />}
+                {pinned && <Action icon="pin" disabled={saving} title={tr.reset}
+                  onPress={() => save({...prefs, focusChainId: null})} />}
+              </>
+            ) : page === 'backup' ? <Backup busy={saving} setBusy={setSaving} restored={() => {
               setSnapshot(undefined);
               setPrefs(undefined);
               select(null);
@@ -268,43 +285,27 @@ export default function App() {
                   restore={item => manage(item, 'restore')} remove={item => manage(item, 'delete')} />
               ) : page === 'options' && detail ? (
                 <>
-                  <Action disabled={saving} title={tr.adjust} onPress={() => edit(detail, 'goal')} />
-                  <Action disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
-                  <Action disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
-                  <Action disabled={saving} title={pinned ? tr.reset : tr.pin}
+                  <Action icon="settings" next disabled={saving} title={tr.adjust} onPress={() => edit(detail, 'goal')} />
+                  <Action icon="edit" next disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
+                  <Action icon="appearance" next disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
+                  <Action icon="pin" disabled={saving} title={pinned ? tr.reset : tr.pin}
                     onPress={() => save({...prefs, focusChainId: pinned ? null : detail.id})} />
                   <View style={{borderTopWidth: 1, borderColor: c.line, paddingTop: 16}}>
                     <Text style={body}>{tr.archiveHint}</Text>
-                    <Action disabled={saving} title={tr.archive} onPress={() => manage(detail, 'archive')} />
+                    <Action icon="archive" disabled={saving} title={tr.archive} onPress={() => manage(detail, 'archive')} />
                   </View>
-                  <Action disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
+                  <Action icon="trash" danger disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
                 </>
-              ) : (
-                <>
-                  {empty && <Action primary title={hasArchive ? tr.noActive : tr.first}
-                    onPress={() => navigate('create')} />}
-                  {(detail ? [detail] : snapshot.chains).map(chain => (
-                    <Colors.Provider key={chain.id} value={palette(dark, prefs.accents[chain.id] ?? accent)}>
-                      <ChainRow chain={chain} busy={saving}
-                        history={() => {select(chain.id); navigate('history');}}
-                        edit={() => edit(chain, 'entry')} adjust={() => edit(chain, 'goal')}
-                        open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
-                    </Colors.Provider>
-                  ))}
-                  {!detail && hasArchive && (
-                    <Action title={tr.archives + ' (' + snapshot.archived.length + ')'}
-                      onPress={() => navigate('archive')} />
-                  )}
-                  {!detail && <Action title={tr.backup} onPress={() => navigate('backup')} />}
-                  {!detail && pinned && (
-                    <Action disabled={saving} title={tr.reset}
-                      onPress={() => save({...prefs, focusChainId: null})} />
-                  )}
-                </>
+              ) : detail && (
+                <ChainRow chain={detail} busy={saving} history={() => navigate('history')}
+                  edit={() => edit(detail, 'entry')} mark={() => mark(detail)} />
               )}
           </>
         )}
-      </ScrollView>
+      </ScrollView>}
+      </View>
+      </SafeAreaView>
     </Colors.Provider>
+    </SafeAreaProvider>
   );
 }

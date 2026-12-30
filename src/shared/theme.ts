@@ -16,6 +16,8 @@ export function palette(dark: boolean, accent: Preferences['accent']) {
     ? {pine: '#87E4C1', clay: '#FFBE97', iris: '#C7C6FF'}
     : {pine: '#006A56', clay: '#93431E', iris: '#4E548D'};
   return {
+    danger: dark ? '#FFB5AA' : '#A62B23',
+    subtle: colors[accent] + (dark ? '1C' : '10'),
     surface: dark ? '#182722' : '#FCFCF7',
     ink: dark ? '#FCFCF7' : '#182722',
     secondary: dark ? '#C0CEC7' : '#52605A',

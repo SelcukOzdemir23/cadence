@@ -2,45 +2,50 @@ import React, {useContext} from 'react';
 import {Pressable, Text, View, useWindowDimensions} from 'react-native';
 import type {Chain} from '../../data/chains';
 import {Resume} from '../history/Resume';
-import {Action} from '../../shared/Action';
 import {Week} from '../../shared/Week';
+import {Icon} from '../../shared/Icon';
 import {Colors} from '../../shared/theme';
 import {CheckIn} from './CheckIn';
 import {Detail} from './Detail';
 import {tr} from '../../shared/tr';
 
-type Props = {history: () => void; edit: () => void; adjust: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
+type Props = {history: () => void; edit: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
 
-export function ChainRow({chain, open, mark, busy, edit, adjust, history}: Props) {
+export function ChainRow({chain, open, mark, busy, edit, history}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
   const narrow = width <= 320 || fontScale > 1.35;
   const count = chain.current + ' ' + tr.day;
-  const text = {fontSize: 16, color: c.secondary};
+  const broken = chain.current === 0 && chain.periods.length > 0 && chain.days[6].tracked;
   return (
-    <View style={{paddingVertical: 12, gap: 4, borderBottomWidth: 1, borderColor: c.line}}>
+    <View style={{paddingTop: open ? 12 : 0, paddingBottom: 20, gap: 6}}>
       {open ? (
         <Pressable accessibilityRole="button" accessibilityHint={tr.detail}
           accessibilityLabel={chain.name + ', ' + count} onPress={open}
-          style={{minHeight: 48, flexDirection: narrow ? 'column' : 'row',
-            alignItems: narrow ? 'flex-start' : 'center', gap: 12}}>
-          <Text style={{fontSize: 22, flexShrink: 1, flexGrow: 1, fontWeight: '600', color: c.ink}}>
-            {chain.name}
-          </Text>
-          <Text style={{fontSize: 18, fontWeight: '600', color: c.accent}}>{count}</Text>
+          style={({pressed}) => ({minHeight: 48, flexDirection: narrow ? 'column' : 'row',
+            alignItems: narrow ? 'flex-start' : 'center', gap: 6, opacity: pressed ? 0.6 : 1})}>
+          <View style={{flexDirection: 'row', alignItems: 'center', gap: 4, flexGrow: 1, flexShrink: 1}}>
+            <Text style={{fontSize: 22, letterSpacing: -0.45, flexShrink: 1, fontWeight: '700', color: c.ink}}>
+              {chain.name}
+            </Text>
+            <Icon name="next" size={16} color={c.secondary} />
+          </View>
+          <Text style={{fontSize: 18, fontVariant: ['tabular-nums'], fontWeight: '600', color: c.accent}}>{count}</Text>
         </Pressable>
       ) : (
-        <View style={{marginBottom: 20}}>
-          <Text style={{color: c.accent, fontSize: narrow ? 36 : 72, fontWeight: '600'}}>{count}</Text>
-          <Text style={text}>{tr.longest} · {chain.longest} {tr.day}</Text>
+        <View style={{flexDirection: narrow ? 'column' : 'row', flexWrap: 'wrap', alignItems: narrow ? 'flex-start' : 'baseline',
+          justifyContent: 'space-between', marginBottom: 12}}>
+          <Text style={{color: c.accent, fontSize: narrow ? 40 : 64, letterSpacing: -1.5, fontWeight: '600'}}>
+            {chain.current}<Text style={{fontSize: 28, letterSpacing: -0.5}}> {tr.day}</Text>
+          </Text>
+          <Text style={{fontSize: 16, color: c.secondary}}>{tr.longest} · {chain.longest} {tr.day}</Text>
         </View>
       )}
       <Week days={chain.days} onPress={history} />
-      {!open && chain.current === 0 && chain.periods.length > 0
+      {!open && broken
         ? <Resume chain={chain} mark={mark} busy={busy} />
         : <CheckIn chain={chain} mark={mark} busy={busy} edit={edit} />}
-      {!open && <Action title={tr.timeline} onPress={history} />}
-      {!open && <Detail chain={chain} edit={edit} adjust={adjust} />}
+      {!open && <Detail chain={chain} edit={broken ? edit : undefined} history={history} />}
     </View>
   );
 }

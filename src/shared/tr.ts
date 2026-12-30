@@ -1,4 +1,5 @@
 export const tr = {
+  settings: 'Ayarlar',
   backup: 'Yedekleme',
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
   unit: 'Birim', noUnit: 'Birimsiz', custom: 'Özel', invalidUnit: 'Bir birim adı yaz.',
@@ -24,7 +25,7 @@ export const tr = {
   accent: 'Zincir rengi', pine: 'Çam', clay: 'Kil', iris: 'İris',
   pin: 'Açılışta bu zinciri göster', reset: 'Açılışta listeyi göster',
   pinned: 'Uygulama bu zincirle açılacak.', cleared: 'Uygulama listeyle açılacak.',
-  today: 'Bugün', open: 'Açık', done: 'Tamamlandı',
+  today: 'Bugün', open: 'Henüz tamamlanmadı', done: 'Tamamlandı',
   history: 'Son zincirler', defaultAccent: 'Varsayılan zincir rengi',
   complete: 'Tamamla', empty: 'Takip başlamadı', missed: 'Kaçırıldı', undo: 'Geri al', day: 'gün', longest: 'Rekor', cancel: 'Vazgeç', create: 'Oluştur', invalid: 'Zincir adı 1–80 karakter olmalı.', example: 'Örneğin Kitap oku', createError: 'Zincir kaydedilemedi.', recent: 'Son yedi gün',
   loading: 'Yükleniyor…', retry: 'Tekrar dene', error: 'Kayıt doğrulanamadı.',
