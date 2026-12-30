@@ -1,5 +1,13 @@
 export const tr = {
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
+  unit: 'Birim', noUnit: 'Birimsiz', custom: 'Özel', invalidUnit: 'Bir birim adı yaz.',
+  target: 'Günlük hedef (isteğe bağlı)', goal: 'Hedef', amount: 'Miktar', note: 'Not (isteğe bağlı)',
+  invalidAmount: 'Sıfır veya pozitif bir sayı gir. Örneğin 2,5.',
+  optionalGoal: 'Hedef sana yol gösterir. Günün tamamlandığına sen karar verirsin.',
+  configure: 'Birim ve hedef ekle', adjust: 'Birim ve hedef', tomorrow: 'Yarın',
+  tomorrowHint: 'Değişiklikler yarın başlar. Önceki kayıtların korunur.',
+  editEntry: 'Gün kaydı', edit: 'Düzenle', saved: 'Kayıt güncellendi.',
+  entryHint: 'Kaydetmek günün tamamlanma durumunu değiştirmez.',
   options: 'Zincir seçenekleri', rename: 'Adını değiştir', save: 'Kaydet',
   archive: 'Arşivle', archives: 'Arşiv', restore: 'Arşivden çıkar', remove: 'Zinciri sil',
   archiveHint: 'Arşivde geçmişin korunur. Bu sürede boş kalan günler zinciri kırar.',

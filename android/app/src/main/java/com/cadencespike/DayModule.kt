@@ -74,6 +74,11 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
     // Reconcile after launcher/process restarts and local date changes, even without a write.
     private var lastWidgetDay: java.time.LocalDate? = null
 
+    private fun data.Goal.toMap() = Arguments.createMap().apply {
+        putString("unit", unit)
+        putString("target", target)
+    }
+
     @ReactMethod fun read(result: Promise) = command(result, false) {
         val snapshot = context.chains.read()
         if (snapshot.today != lastWidgetDay) {
@@ -94,6 +99,10 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 for (chain in snapshot.chains) pushMap(Arguments.createMap().apply {
                     putString("id", chain.id)
                     putString("name", chain.name)
+                    putMap("goal", chain.entry.goal.toMap())
+                    putMap("nextGoal", chain.nextGoal?.toMap())
+                    putString("amount", chain.entry.amount)
+                    putString("note", chain.entry.note)
                     putInt("current", chain.current)
                     putInt("longest", chain.longest)
                     putArray("periods", Arguments.createArray().apply {
@@ -118,9 +127,21 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         }
     }
 
-    @ReactMethod fun create(name: String, result: Promise) = command(result, true) {
-        context.chains.create(name)
+    @ReactMethod fun create(name: String, unit: String?, target: String?, result: Promise) = command(result, true) {
+        context.chains.create(name, unit, target)
     }
+
+    @ReactMethod fun saveEntry(id: String, date: String, amount: String?, note: String?, result: Promise) =
+        command(result, true) {
+            context.chains.saveEntry(id, date, amount, note)
+            null
+        }
+
+    @ReactMethod fun schedule(id: String, date: String, unit: String?, target: String?, result: Promise) =
+        command(result, true) {
+            context.chains.schedule(id, unit, target, date)
+            null
+        }
 
     @ReactMethod fun rename(id: String, name: String, result: Promise) = command(result, true) {
         context.chains.rename(id, name)

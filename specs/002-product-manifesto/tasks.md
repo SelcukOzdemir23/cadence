@@ -39,10 +39,10 @@
 
 **Independent Test**: Mark a daily record complete with and without an amount, including a below-target completion.
 
-- [ ] T011 [US2] Implement explicit completion within two actions in src/features/chains/CheckIn.tsx. Duplicate writes preserve existing details.
-- [ ] T012 [US2] Capture optional amounts, unit presets, custom labels and notes in src/features/chains/Entry.tsx. Snapshot the applicable unit and target even below goal.
-- [ ] T013 [US2] Schedule changes from tomorrow in src/features/chains/Quantity.tsx. Preserve historical values and use date-effective settings for backfills.
-- [ ] T014 [US2] Show today, current and longest runs and recent history in src/features/chains/Detail.tsx using T007.
+- [x] T011 [US2] Implement explicit completion within two actions in src/features/chains/CheckIn.tsx. Duplicate writes preserve existing details.
+- [x] T012 [US2] Capture optional amounts, unit presets, custom labels and notes in src/features/chains/Entry.tsx. Snapshot the applicable unit and target even below goal.
+- [x] T013 [US2] Schedule changes from tomorrow in src/features/chains/Quantity.tsx. Preserve historical values and use date-effective settings for backfills.
+- [x] T014 [US2] Show today, current and longest runs and recent history in src/features/chains/Detail.tsx using T007.
 
 ## Phase 5: User Story 3 — Understand a broken chain and resume (P1)
 

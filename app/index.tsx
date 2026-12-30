@@ -3,21 +3,24 @@ import {
   AccessibilityInfo, AppState, BackHandler, Pressable, ScrollView, StatusBar,
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
-import {store, type Chain, type Identity, type Snapshot} from '../src/data/chains';
+import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
 import {ChainRow} from '../src/features/chains/ChainRow';
 import {Archive} from '../src/features/chains/Archive';
+import {Entry} from '../src/features/chains/Entry';
+import {GoalEditor} from '../src/features/chains/Quantity';
 import {Editor} from '../src/features/chains/Editor';
 import {Appearance} from '../src/shared/Appearance';
 import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options';
+type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
   const [selected, select] = useState<string | null>(null);
   const [page, navigate] = useState<Page>('chains');
+  const [editing, setEditing] = useState<Chain>();
   const [saving, setSaving] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot>();
   const [error, setError] = useState(false);
@@ -58,8 +61,8 @@ export default function App() {
     }
   }
 
-  async function create(name: string) {
-    await store.create(name);
+  async function create(name: string, goal: Goal) {
+    await store.create(name, goal.unit, goal.target);
     await refresh();
     revealNew.current = true;
     navigate('chains');
@@ -91,6 +94,18 @@ export default function App() {
     } finally {
       setSaving(false);
     }
+  }
+
+  function edit(chain: Chain, form: 'entry' | 'goal') {
+    setEditing(chain);
+    navigate(form);
+  }
+
+  async function finishEdit(command: Promise<void>) {
+    await command;
+    await refresh();
+    navigate('chains');
+    AccessibilityInfo.announceForAccessibility(tr.saved);
   }
 
   function back() {
@@ -155,6 +170,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
+    entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
   }[page];
@@ -206,6 +222,10 @@ export default function App() {
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
             {page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
+              : page === 'entry' && editing ? <Entry chain={editing}
+                  save={(amount, note) => finishEdit(store.saveEntry(editing.id, editing.days[6].date, amount, note))} />
+              : page === 'goal' && editing ? <GoalEditor initial={editing.nextGoal ?? editing.goal}
+                  save={goal => finishEdit(store.schedule(editing.id, editing.days[6].date, goal.unit, goal.target))} />
               : page === 'create' ? <Editor onSave={create} />
               : page === 'rename' && detail ? <Editor initialName={detail.name} onSave={rename} />
               : page === 'archive' ? (
@@ -213,6 +233,7 @@ export default function App() {
                   restore={item => manage(item, 'restore')} remove={item => manage(item, 'delete')} />
               ) : page === 'options' && detail ? (
                 <>
+                  <Action disabled={saving} title={tr.adjust} onPress={() => edit(detail, 'goal')} />
                   <Action disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
                   <Action disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
                   <Action disabled={saving} title={pinned ? tr.reset : tr.pin}
@@ -230,6 +251,7 @@ export default function App() {
                   {(detail ? [detail] : snapshot.chains).map(chain => (
                     <Colors.Provider key={chain.id} value={palette(dark, prefs.accents[chain.id] ?? accent)}>
                       <ChainRow chain={chain} busy={saving}
+                        edit={() => edit(chain, 'entry')} adjust={() => edit(chain, 'goal')}
                         open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
                     </Colors.Provider>
                   ))}

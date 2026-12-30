@@ -62,6 +62,39 @@ class EngineTest {
         }
     }
 
+    @Test fun entryKeepsCompletionSeparateAndPreservesSnapshots() {
+        Database(context, null).use { helper ->
+            var day = start
+            val repo = ChainRepository(helper) { day }
+            val id = repo.create("Oku", "sayfa", "50")
+            fun chain() = repo.read().chains.single()
+            repo.saveEntry(id, day.toString(), "60", null)
+            assertEquals(0, chain().current)
+            repo.mark(id, day.toString(), true)
+            repo.saveEntry(id, day.toString(), "20.50", "Bölüm 1")
+            assertEquals(1, chain().current)
+            repo.mark(id, day.toString(), false)
+            assertEquals("20.50", chain().entry.amount)
+            assertEquals("Bölüm 1", chain().entry.note)
+            repo.schedule(id, "saat", "2")
+            repo.schedule(id, "dakika", "15")
+            assertEquals("50", chain().entry.goal.target)
+            assertEquals("15", chain().nextGoal?.target)
+            day = day.plusDays(1)
+            assertEquals(Goal("dakika", "15"), chain().entry.goal)
+            assertTrue(runCatching { repo.saveEntry(id, start.toString(), "1", null) }.isFailure)
+            assertTrue(runCatching { repo.saveEntry(id, day.toString(), "-1", null) }.isFailure)
+            assertNull(chain().entry.amount)
+            repo.saveEntry(id, day.toString(), "0", null)
+            assertEquals("0", chain().entry.amount)
+            repo.saveEntry(id, day.toString(), null, null)
+            assertNull(chain().entry.amount)
+            assertEquals(Goal("sayfa", "50"), repo.goalAt(id, start))
+            repo.setArchived(id, true)
+            assertTrue(runCatching { repo.saveEntry(id, day.toString(), "1", null) }.isFailure)
+        }
+    }
+
     @Test fun migrationKeepsOldMarks() {
         SQLiteDatabase.create(null).use { db ->
             val helper = Database(context, null)
