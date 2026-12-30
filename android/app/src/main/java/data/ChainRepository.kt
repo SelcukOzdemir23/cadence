@@ -4,6 +4,7 @@ import android.database.sqlite.SQLiteDatabase
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.util.UUID
 
 data class Goal(val unit: String?, val target: String?)
@@ -135,6 +136,49 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
             arrayOf<Any>(value, now, id, date, value))
     }
 
+    private fun SQLiteDatabase.marks(id: String, today: LocalDate): List<LocalDate> {
+        val dates = mutableListOf<LocalDate>()
+        rawQuery("SELECT localDate FROM records WHERE chainId=? AND completed=1 AND localDate<=? ORDER BY localDate",
+            arrayOf(id, today.toString())).use { rows ->
+            while (rows.moveToNext()) dates.add(LocalDate.parse(rows.getString(0)))
+        }
+        return dates
+    }
+
+    fun history(id: String, month: String): History = transaction { today ->
+        val start = rawQuery("SELECT startDate FROM chains WHERE id=? AND state='active'", arrayOf(id)).use {
+            require(it.moveToFirst())
+            LocalDate.parse(it.getString(0))
+        }
+        val window = YearMonth.parse(month)
+        val first = maxOf(window.atDay(1), start)
+        val last = minOf(window.atEndOfMonth(), today)
+        require(first <= last)
+        val dates = marks(id, today)
+        val periods = runs(dates, today).periods.filter { it.start <= last && it.end >= first }
+        val days = (first.dayOfMonth..last.dayOfMonth).map {
+            val day = window.atDay(it)
+            HistoryDay(day, dates.binarySearch(day) >= 0, entry(id, day))
+        }
+        History(days, periods)
+    }
+
+    private fun SQLiteDatabase.project(id: String, date: LocalDate, today: LocalDate): Correction {
+        require(date < today && active(id, date.toString()))
+        return correction(id, date, today, marks(id, today))
+    }
+
+    fun preview(id: String, date: LocalDate) = transaction { today -> project(id, date, today) }
+
+    fun confirm(change: Correction) = transaction { today ->
+        val (id, date) = change
+        check(project(id, date, today) == change)
+        val now = Instant.now().toString()
+        ensureRecord(id, date.toString(), now)
+        execSQL("UPDATE records SET completed=?, updatedAt=? WHERE chainId=? AND localDate=?",
+            arrayOf<Any>(if (change.completed) 1 else 0, now, id, date.toString()))
+    }
+
     fun read(): Snapshot = transaction { today ->
         val date = today.toString()
         val current = "(SELECT id FROM quantities WHERE chainId=chains.id AND effectiveFrom<=? ORDER BY effectiveFrom DESC LIMIT 1)"
@@ -144,11 +188,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         rawQuery("SELECT id,name,startDate FROM chains WHERE state='active' ORDER BY rowid", null).use { rows ->
             while (rows.moveToNext()) {
                 val id = rows.getString(0)
-                val dates = mutableListOf<LocalDate>()
-                rawQuery("SELECT localDate FROM records WHERE chainId=? AND completed=1 AND localDate<=? ORDER BY localDate",
-                    arrayOf(id, date)).use { marks ->
-                    while (marks.moveToNext()) dates.add(LocalDate.parse(marks.getString(0)))
-                }
+                val dates = marks(id, today)
                 val stats = runs(dates, today)
                 chains.add(Chain(id, rows.getString(1), LocalDate.parse(rows.getString(2)),
                     stats.current, stats.longest, dates.takeLast(7).toSet(), stats.periods.takeLast(3).reversed(),

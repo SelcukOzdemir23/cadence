@@ -1,15 +1,17 @@
 import React, {useContext} from 'react';
 import {Pressable, Text, View, useWindowDimensions} from 'react-native';
 import type {Chain} from '../../data/chains';
+import {Resume} from '../history/Resume';
+import {Action} from '../../shared/Action';
 import {Week} from '../../shared/Week';
 import {Colors} from '../../shared/theme';
 import {CheckIn} from './CheckIn';
 import {Detail} from './Detail';
 import {tr} from '../../shared/tr';
 
-type Props = {edit: () => void; adjust: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
+type Props = {history: () => void; edit: () => void; adjust: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
 
-export function ChainRow({chain, open, mark, busy, edit, adjust}: Props) {
+export function ChainRow({chain, open, mark, busy, edit, adjust, history}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
   const narrow = width <= 320 || fontScale > 1.35;
@@ -33,8 +35,11 @@ export function ChainRow({chain, open, mark, busy, edit, adjust}: Props) {
           <Text style={text}>{tr.longest} · {chain.longest} {tr.day}</Text>
         </View>
       )}
-      <Week days={chain.days} />
-      <CheckIn chain={chain} mark={mark} busy={busy} edit={edit} />
+      <Week days={chain.days} onPress={history} />
+      {!open && chain.current === 0 && chain.periods.length > 0
+        ? <Resume chain={chain} mark={mark} busy={busy} />
+        : <CheckIn chain={chain} mark={mark} busy={busy} edit={edit} />}
+      {!open && <Action title={tr.timeline} onPress={history} />}
       {!open && <Detail chain={chain} edit={edit} adjust={adjust} />}
     </View>
   );

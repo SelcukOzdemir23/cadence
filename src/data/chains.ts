@@ -3,7 +3,13 @@ import type {Preferences} from '../shared/theme';
 
 export type RecentDay = {date: string; tracked: boolean; completed: boolean};
 export type Goal = {unit: string | null; target: string | null};
+export type Period = {start: string; end: string; length: number};
+export type HistoryDay = {date: string; completed: boolean; goal: Goal; amount: string | null; note: string | null};
+export type History = {days: HistoryDay[]; periods: Period[]};
+export type Summary = {current: number; longest: number; periods: Period[]};
+export type Preview = {token: string; date: string; completed: boolean; before: Summary; after: Summary};
 export type Chain = {
+  start: string;
   goal: Goal;
   nextGoal: Goal | null;
   amount: string | null;
@@ -13,13 +19,16 @@ export type Chain = {
   current: number;
   longest: number;
   days: RecentDay[];
-  periods: {start: string; end: string; length: number}[];
+  periods: Period[];
 };
 export type Identity = Pick<Chain, 'id' | 'name'>;
 export type Archived = Identity & {total: number; last: string | null};
 export type Snapshot = {today: string; chains: Chain[]; archived: Archived[]};
 
 export const store: {
+  history(id: string, month: string): Promise<History>;
+  preview(id: string, date: string): Promise<Preview>;
+  confirm(token: string): Promise<void>;
   read(): Promise<Snapshot>;
   create(name: string, unit: string | null, target: string | null): Promise<string>;
   saveEntry(id: string, date: string, amount: string | null, note: string | null): Promise<void>;

@@ -95,6 +95,45 @@ class EngineTest {
         }
     }
 
+    @Test fun previewJoinsAndSplitsWithoutChangingSnapshots() {
+        Database(context, null).use { helper ->
+            var day = start
+            val repo = ChainRepository(helper) { day }
+            val id = repo.create("Oku", "sayfa", "50")
+            val gap = start.plusDays(3)
+            repeat(6) {
+                if (day == gap) repo.saveEntry(id, day.toString(), "20", "Not")
+                else repo.mark(id, day.toString(), true)
+                day = day.plusDays(1)
+            }
+            val preview = repo.preview(id, gap)
+            assertEquals(listOf(3, 2), preview.before.periods.map { it.length })
+            assertEquals(6, preview.after.current)
+            assertEquals(2, repo.read().chains.single().current)
+            assertEquals(3, repo.history(id, "2024-02").periods.single().length)
+            repo.confirm(preview)
+            assertTrue(runCatching { repo.confirm(preview) }.isFailure)
+            val history = repo.history(id, "2024-03")
+            assertEquals(6, history.periods.single().length)
+            assertEquals("Not", history.days.single { it.date == gap }.entry.note)
+            val split = repo.preview(id, gap)
+            assertEquals(2, split.after.current)
+            repo.confirm(split)
+            assertEquals("20", repo.history(id, "2024-03").days.single { it.date == gap }.entry.amount)
+            val stale = repo.preview(id, gap)
+            day = day.plusDays(1)
+            assertTrue(runCatching { repo.confirm(stale) }.isFailure)
+            assertTrue(runCatching { repo.preview(id, day) }.isFailure)
+            assertTrue(runCatching { repo.preview(id, start.minusDays(1)) }.isFailure)
+            assertEquals(0, repo.read().chains.single().current)
+            repo.mark(id, day.toString(), true)
+            assertEquals(1, repo.read().chains.single().current)
+            assertFalse(repo.history(id, "2024-03").days.single { it.date == gap }.completed)
+            repo.setArchived(id, true)
+            assertTrue(runCatching { repo.preview(id, gap) }.isFailure)
+        }
+    }
+
     @Test fun migrationKeepsOldMarks() {
         SQLiteDatabase.create(null).use { db ->
             val helper = Database(context, null)
