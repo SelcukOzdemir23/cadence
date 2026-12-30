@@ -4,6 +4,7 @@ import {
   Text, View, useColorScheme, useWindowDimensions,
 } from 'react-native';
 import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
+import {Timeline} from '../src/features/history/Timeline';
 import {ChainRow} from '../src/features/chains/ChainRow';
 import {Archive} from '../src/features/chains/Archive';
 import {Entry} from '../src/features/chains/Entry';
@@ -14,7 +15,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal';
+type Page = 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -170,7 +171,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
+    history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
   }[page];
@@ -222,6 +223,8 @@ export default function App() {
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
             {page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
+              : page === 'history' && detail ? <Timeline chain={detail} today={snapshot.today}
+                  refresh={refresh} edit={() => edit(detail, 'entry')} />
               : page === 'entry' && editing ? <Entry chain={editing}
                   save={(amount, note) => finishEdit(store.saveEntry(editing.id, editing.days[6].date, amount, note))} />
               : page === 'goal' && editing ? <GoalEditor initial={editing.nextGoal ?? editing.goal}
@@ -251,6 +254,7 @@ export default function App() {
                   {(detail ? [detail] : snapshot.chains).map(chain => (
                     <Colors.Provider key={chain.id} value={palette(dark, prefs.accents[chain.id] ?? accent)}>
                       <ChainRow chain={chain} busy={saving}
+                        history={() => {select(chain.id); navigate('history');}}
                         edit={() => edit(chain, 'entry')} adjust={() => edit(chain, 'goal')}
                         open={detail ? undefined : () => select(chain.id)} mark={() => mark(chain)} />
                     </Colors.Provider>

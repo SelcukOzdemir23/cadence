@@ -1,10 +1,10 @@
 import React, {useContext} from 'react';
-import {Text, View, useWindowDimensions} from 'react-native';
+import {Pressable, Text, View, useWindowDimensions} from 'react-native';
 import type {RecentDay} from '../data/chains';
 import {Colors} from './theme';
 import {label, tr} from './tr';
 
-export function Week({days}: {days: RecentDay[]}) {
+export function Week({days, onPress}: {days: RecentDay[]; onPress: () => void}) {
   const c = useContext(Colors);
   const {fontScale, width} = useWindowDimensions();
   const vertical = width <= 320 || fontScale > 1.35;
@@ -15,15 +15,15 @@ export function Week({days}: {days: RecentDay[]}) {
   });
 
   if (vertical) {
-    return <View style={{gap: 12}}>
+    return <Pressable accessibilityRole="button" accessibilityHint={tr.timeline} accessibilityLabel={descriptions.join('. ')} onPress={onPress} style={{gap: 12}}>
       {days.map(({date}, i) => (
         <Text key={date} style={{fontSize: 16, color: c.ink}}>{descriptions[i]}</Text>
       ))}
-    </View>;
+    </Pressable>;
   }
 
   return (
-    <View accessible accessibilityLabel={descriptions.join('. ')}
+    <Pressable accessibilityRole="button" accessibilityHint={tr.timeline} onPress={onPress} accessibilityLabel={descriptions.join('. ')}
       style={{flexDirection: 'row', paddingVertical: 8}}>
       {days.map(({date, completed, tracked}, i) => {
         const today = i === days.length - 1;
@@ -50,6 +50,6 @@ export function Week({days}: {days: RecentDay[]}) {
           </View>
         );
       })}
-    </View>
+    </Pressable>
   );
 }

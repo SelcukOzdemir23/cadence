@@ -50,9 +50,9 @@
 
 **Independent Test**: Leave a scheduled day incomplete, advance local date, inspect the break and resume with a new completion.
 
-- [ ] T015 [US3] Show missed local dates and earlier runs in src/features/history/Timeline.tsx using T007. Exclude today from missed days.
-- [ ] T016 [US3] Present factual recovery guidance and resume action in src/features/history/Resume.tsx.
-- [ ] T017 [US3] Preview affected dates and resulting runs in src/features/history/Correction.tsx. Recompute after confirmation only.
+- [x] T015 [US3] Show missed local dates and earlier runs in src/features/history/Timeline.tsx using T007. Exclude today from missed days.
+- [x] T016 [US3] Present factual recovery guidance and resume action in src/features/history/Resume.tsx.
+- [x] T017 [US3] Preview affected dates and resulting runs in src/features/history/Correction.tsx. Recompute after confirmation only.
 
 ## Phase 6: User Story 4 — Use the home-screen widget (P1)
 

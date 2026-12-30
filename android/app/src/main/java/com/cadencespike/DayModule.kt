@@ -6,6 +6,9 @@ import com.facebook.react.module.model.ReactModuleInfo
 import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.facebook.react.bridge.*
 import kotlinx.coroutines.*
+import java.time.LocalDate
+import java.util.UUID
+import java.util.concurrent.atomic.AtomicReference
 
 class DayPackage : BaseReactPackage() {
     override fun getModule(name: String, reactContext: ReactApplicationContext) =
@@ -79,6 +82,58 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         putString("target", target)
     }
 
+    private fun periods(items: List<data.Period>) = Arguments.createArray().apply {
+        for (period in items) pushMap(Arguments.createMap().apply {
+            putString("start", period.start.toString())
+            putString("end", period.end.toString())
+            putInt("length", period.length)
+        })
+    }
+
+    @ReactMethod fun history(id: String, month: String, result: Promise) = command(result, false) {
+        val history = context.chains.history(id, month)
+        Arguments.createMap().apply {
+            putArray("periods", periods(history.periods))
+            putArray("days", Arguments.createArray().apply {
+                for (day in history.days) pushMap(Arguments.createMap().apply {
+                    putString("date", day.date.toString())
+                    putBoolean("completed", day.completed)
+                    putMap("goal", day.entry.goal.toMap())
+                    putString("amount", day.entry.amount)
+                    putString("note", day.entry.note)
+                })
+            })
+        }
+    }
+
+    private val pending = AtomicReference<Pair<String, data.Correction>?>(null)
+
+    private fun summary(stats: data.Runs) = Arguments.createMap().apply {
+        putInt("current", stats.current)
+        putInt("longest", stats.longest)
+        putArray("periods", periods(stats.periods))
+    }
+
+    @ReactMethod fun preview(id: String, date: String, result: Promise) = command(result, false) {
+        val change = context.chains.preview(id, LocalDate.parse(date))
+        val token = UUID.randomUUID().toString()
+        pending.set(token to change)
+        Arguments.createMap().apply {
+            putString("token", token)
+            putString("date", date)
+            putBoolean("completed", change.completed)
+            putMap("before", summary(change.before))
+            putMap("after", summary(change.after))
+        }
+    }
+
+    @ReactMethod fun confirm(token: String, result: Promise) = command(result, true) {
+        val item = checkNotNull(pending.get())
+        check(item.first == token && pending.compareAndSet(item, null))
+        context.chains.confirm(item.second)
+        null
+    }
+
     @ReactMethod fun read(result: Promise) = command(result, false) {
         val snapshot = context.chains.read()
         if (snapshot.today != lastWidgetDay) {
@@ -105,13 +160,8 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                     putString("note", chain.entry.note)
                     putInt("current", chain.current)
                     putInt("longest", chain.longest)
-                    putArray("periods", Arguments.createArray().apply {
-                        for (period in chain.periods) pushMap(Arguments.createMap().apply {
-                            putString("start", period.start.toString())
-                            putString("end", period.end.toString())
-                            putInt("length", period.length)
-                        })
-                    })
+                    putString("start", chain.start.toString())
+                    putArray("periods", periods(chain.periods))
                     putArray("days", Arguments.createArray().apply {
                         for (offset in 6L downTo 0L) {
                             val date = snapshot.today.minusDays(offset)
