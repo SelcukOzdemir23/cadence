@@ -8,11 +8,11 @@ class DesignDemo {
         check(android.os.Build.MODEL.contains("sdk"))
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         check(context.packageName == "dev.cadence.preview")
+        context.deleteDatabase("cadence.db")
         Database(context).use { db ->
             val today = LocalDate.now()
             var date = today.minusDays(14)
             val repo = ChainRepository(db) { date }
-            check(repo.read().chains.isEmpty())
             val a = repo.create("Kitap oku", "sayfa", "50")
             val b = repo.create("Gitar çalış", "dakika", "30")
             val c = repo.create("Yürüyüş")
