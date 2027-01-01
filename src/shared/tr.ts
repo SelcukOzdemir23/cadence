@@ -25,6 +25,7 @@ export const tr = {
   accent: 'Zincir rengi', pine: 'Çam', clay: 'Kil', iris: 'İris',
   pin: 'Açılışta bu zinciri göster', reset: 'Açılışta listeyi göster',
   pinned: 'Uygulama bu zincirle açılacak.', cleared: 'Uygulama listeyle açılacak.',
+  week: 'Hafta', lastWeek: 'Son yedi gün', weekEmpty: 'İlk zincirini oluşturduğunda haftalık takibini burada görebilirsin.',
   today: 'Bugün', open: 'Henüz tamamlanmadı', done: 'Tamamlandı',
   history: 'Son zincirler', defaultAccent: 'Varsayılan zincir rengi',
   complete: 'Tamamla', empty: 'Takip başlamadı', missed: 'Kaçırıldı', undo: 'Geri al', day: 'gün', longest: 'Rekor', cancel: 'Vazgeç', create: 'Oluştur', invalid: 'Zincir adı 1–80 karakter olmalı.', example: 'Örneğin Kitap oku', createError: 'Zincir kaydedilemedi.', recent: 'Son yedi gün',

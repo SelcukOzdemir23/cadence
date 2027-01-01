@@ -4,6 +4,8 @@ import Svg, {Path} from 'react-native-svg';
 import {Colors} from './theme';
 
 const paths = {
+  today: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M8 3v4m8-4v4M8 14l3 3 5-6",
+  week: "M4 18v-5M9.3 18V6m5.4 12v-8M20 18V3",
   chain: 'M10 6 12 4a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2M8 16l8-8',
   settings: 'M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0',
   plus: 'M12 4v16M4 12h16',
