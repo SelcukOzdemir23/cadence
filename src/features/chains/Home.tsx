@@ -1,5 +1,5 @@
-import React, {memo, useCallback, useContext, useRef} from 'react';
-import {FlatList, ScrollView, Text, View, useWindowDimensions} from 'react-native';
+import React, {memo, useCallback, useContext, useMemo, useRef, useState} from 'react';
+import {FlatList, Pressable, ScrollView, Text, View, useWindowDimensions} from 'react-native';
 import type {Chain, Snapshot} from '../../data/chains';
 import {Action} from '../../shared/Action';
 import {Icon, IconButton} from '../../shared/Icon';
@@ -39,16 +39,34 @@ export function Home({data, settings, dark, busy, act, create, configure, reveal
   const tight = width < 360 || fontScale > 1.3;
   const empty = data.chains.length === 0;
   const archived = data.archived.length > 0;
+  const [remaining, filter] = useState(false);
+  const [last, remember] = useState<{id: string; date: string}>();
+  const pending = useMemo(() => data.chains.filter(chain =>
+    chain.days[6].tracked && !chain.days[6].completed), [data.chains]);
+  const undo = remaining && last?.date === data.today &&
+    data.chains.find(chain => chain.id === last.id && chain.days[6].completed);
+  const handle = useCallback<Props['act']>((chain, target) => {
+    if (remaining && target === 'mark') remember({id: chain.id, date: chain.days[6].date});
+    act(chain, target);
+  }, [remaining, act]);
+
+  function switchView(value: boolean) {
+    filter(value);
+    remember(undefined);
+    list.current?.scrollToOffset({offset: 0, animated: false});
+  }
+
   const render = useCallback(({item}: {item: Chain}) => (
     <Row chain={item} dark={dark} accent={settings.accents[item.id] ?? settings.accent}
-      act={act} busy={busy} />
-  ), [act, dark, settings, busy]);
+      act={handle} busy={busy} />
+  ), [handle, dark, settings, busy]);
 
   return (
     <View style={{flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: tight ? 16 : 24}}>
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, marginRight: -10}}>
         <Icon name="chain" size={25} color={c.accent} />
-        <Text style={{flex: 1, color: c.ink, fontWeight: '700', fontSize: 21, letterSpacing: -0.6}}>Cadence</Text>
+        <Text style={{flex: 1, color: c.ink, fontFamily: 'serif', fontWeight: '700', fontSize: 23, letterSpacing: -0.9}}>Cadence</Text>
+        {!empty && <IconButton name="plus" title={tr.newChain} onPress={create} />}
         <IconButton name="settings" title={tr.settings} onPress={configure} />
       </View>
       {empty ? (
@@ -56,40 +74,60 @@ export function Home({data, settings, dark, busy, act, create, configure, reveal
           <ScrollView contentContainerStyle={{flexGrow: 1, justifyContent: 'center', paddingBottom: 48}}>
             <View style={{gap: 20}}>
               <Text style={{fontSize: 16, color: c.secondary}}>{label(data.today)}</Text>
-              <Text accessibilityRole="header" style={{color: c.ink, fontSize: tight ? 32 : 42, letterSpacing: -1.2, fontWeight: '700'}}>
+              <Text accessibilityRole="header" style={{color: c.ink, fontFamily: 'serif', fontSize: tight ? 32 : 42, letterSpacing: -1.2, fontWeight: '700'}}>
                 {archived ? 'Bugün neye devam edeceksin?' : 'Her gün ne yapmak istiyorsun?'}
               </Text>
               <Text style={{fontSize: 18, lineHeight: 27, color: c.secondary, marginBottom: 12}}>
-                {archived ? 'Arşivdeki zincirlerine ayarlardan ulaşabilirsin.' : 'Bir şey seç. Yaptığın her günü işaretle ve zincirini büyüt.'}
+                {archived ? 'Arşivdeki zincirlerine ayarlardan ulaşabilirsin.' : 'Kitap okumak, yürümek, gitar çalmak… Her yaptığında o günü işaretle.'}
               </Text>
               <Action primary icon="plus" title={archived ? tr.newChain : tr.first} onPress={create} />
             </View>
           </ScrollView>
         </View>
       ) : (
-        <FlatList ref={list} data={data.chains} renderItem={render} keyExtractor={keyOf}
-          initialNumToRender={5} windowSize={7} showsVerticalScrollIndicator={false}
-          contentContainerStyle={{paddingBottom: 32}}
-          onContentSizeChange={() => {
-            if (!reveal) return;
-            list.current?.scrollToEnd({animated: false});
-            revealed();
-          }}
-          ItemSeparatorComponent={Separator}
-          ListHeaderComponent={
-            <View style={{flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-              paddingTop: 12, paddingBottom: 22, borderBottomColor: c.line, borderBottomWidth: 1, gap: 12}}>
-              <View style={{flex: 1, gap: 4}}>
-                <Text accessibilityRole="header" style={{fontSize: tight ? 32 : 40, fontWeight: '700', letterSpacing: -1.2, color: c.ink}}>
-                  {tr.today}
-                </Text>
-                <Text style={{fontSize: 16, color: c.secondary}}>{label(data.today)}</Text>
+        <>
+          <FlatList ref={list} data={remaining ? pending : data.chains} renderItem={render} keyExtractor={keyOf}
+            initialNumToRender={5} windowSize={7} showsVerticalScrollIndicator={false}
+            contentContainerStyle={{paddingBottom: 32}}
+            onContentSizeChange={() => {
+              if (!reveal) return;
+              list.current?.scrollToEnd({animated: false});
+              revealed();
+            }}
+            ItemSeparatorComponent={Separator}
+            ListHeaderComponent={
+              <View style={{paddingTop: 12}}>
+                <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: tight ? 28 : 36,
+                  marginBottom: 10, fontWeight: '700', letterSpacing: -1.2, color: c.ink}}>{label(data.today)}</Text>
+                <View style={{flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, borderBottomWidth: 1, borderColor: c.line}}>
+                  {[false, true].map(value => {
+                    const selected = remaining === value;
+                    return (
+                      <Pressable key={String(value)} onPress={() => switchView(value)} accessibilityRole="tab"
+                        accessibilityState={{selected}} style={{minHeight: 48, justifyContent: 'center', maxWidth: '100%',
+                          borderBottomWidth: 3, borderColor: selected ? c.accent : 'transparent'}}>
+                        <Text style={{color: selected ? c.accent : c.secondary, fontSize: 16, fontWeight: selected ? '700' : '400'}}>
+                          {value ? 'Kalanlar  ' + pending.length : 'Tümü  ' + data.chains.length}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
               </View>
-              <View style={{backgroundColor: c.subtle, borderRadius: 16}}>
-                <IconButton name="plus" title={tr.newChain} onPress={create} />
-              </View>
-            </View>
-          } />
+            }
+            ListEmptyComponent={<Text accessibilityLiveRegion="polite" style={{paddingVertical: 24, fontSize: 18,
+              color: c.secondary}}>Bugün için bekleyen zincir yok.</Text>}
+          />
+          {undo && <View style={{borderTopWidth: 1, borderColor: c.line, paddingVertical: 6}}>
+            <Text numberOfLines={1} accessibilityLiveRegion="polite" style={{color: c.ink, fontSize: 16}}>
+              {undo.name} · {tr.done}
+            </Text>
+            <Action icon="undo" title={tr.undo} disabled={busy} onPress={() => {
+              remember(undefined);
+              act(undo, 'mark');
+            }} />
+          </View>}
+        </>
       )}
     </View>
   );

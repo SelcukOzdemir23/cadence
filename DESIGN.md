@@ -1,23 +1,23 @@
 # Cadence for Android
 
-![List and pinned detail](specs/003-design-system/focus.svg)
+[Daily journal decisions](specs/014-today-journal/research.md)
 
 ## Reading a chain
 
-Seven dates end with today. Each date is a node: a completed day is a filled disc with its check, a missed day a short dash inside a smaller ring, an open day an empty ring, and a date before tracking began a small dot. Adjacent completed days join through a concave link, so a run reads as one strand and a gap always breaks the join. Underline today in every state. Dates outside the tracked range show only a muted number. Announce each selected date and state in full, including “Bugün” when applicable. Counts cover the entire run.
+Seven dates end with today. Link adjacent completed days and break the connection on a miss. The list and chain color preview place dates inside the links. An underlined number without a disc marks a miss. An open ring indicates today. A dot precedes tracking. Detail and enlarged type use checks and dashed rings with a separate date row in detail when space permits. Announce chain, date and status together. A thin line below the amount shows progress toward a positive goal and stops at the target. Only an explicit completion changes the run.
 
 ## Daily use
 
-- The list is today's work. Its masthead carries the app name and settings; “Bugün”, the date and add close the header. A row keeps name and count, strip, progress and one completion action in that order, so marking or undoing never moves it. With no chains, one question and a single call to action replace the list.
+- Keep add and settings in the masthead. The local date heads the journal. Tümü shows all active chains in stable order. Kalanlar shows only tracked, incomplete chains. When a row disappears after completion, keep a named undo action below the list until another mark, a tab change or a date change.
 - Read each row as name, count, date summary, progress, then action. For example “Kitap oku, 12 gün. Bugün 20 sayfa, hedef 50. Henüz tamamlanmadı.” Title opens detail. “Tamamla” changes only completion, keeps the recorded amount and offers “Geri al”. Without a unit or target, progress reads “Gün kaydı” and opens the day record. Keep completed rows in place even when all are done.
 - Detail repeats current count, record, strip and the same completion action, then “Geçmiş”. Its ⋮ button opens “Zincir seçenekleri”: unit and target, rename, appearance, start selection, archive and delete. “Zincirlerim” returns to the list and keeps the scroll position. See [navigation contract](specs/013-daily-design/contracts/navigation.md).
-- Settings gathers appearance, backup and archive, and “Açılışta listeyi göster” while a chain is pinned. Choose a theme or accent and the screen answers at once.
+- Settings gathers appearance, backup and archive, and “Açılışta listeyi göster” while a chain is pinned. Global appearance controls theme and default color. Chain appearance previews the actual week and allows returning to the inherited color.
 - First visit starts on “İlk zincirini oluştur”. Focus “Zincir adı”, keep optional units and target collapsed and return to the created row. Keep invalid input and announce the reason inline.
 - Archive preserves history and disables logging. For deletion ask “Kitap oku ve tüm geçmişi silinsin mi?” Focus “Vazgeç” initially. Every destructive action is drawn in the danger color.
 
 ## Entry and history
 
-Read detail in order from name and current count through record, dates, amount, completion and history. “Gün kaydı” opens amount and note; “Kaydet” preserves the completion flag. Unit and target change tomorrow from “Birim ve hedef” and keep earlier records. Offer sayfa, tekrar, dakika, saat, metre, kilometre and a custom label. Announce the saved value and return to the list. On failure retain input and announce the reason.
+Read detail in order from name and current count through record, dates, amount, completion and history. “Gün kaydı” opens amount and note; “Kaydet” preserves the completion flag. Unit and target change tomorrow from “Birim ve hedef” and keep earlier records. Offer sayfa, tekrar, dakika, saat, metre, kilometre and a custom label. Announce a save and return to the calling view. On failure retain input and announce the reason.
 
 A break reads the first missed date with “Zincir kırıldı”, the previous range and its length, and offers “Bugünden devam et”. Resuming keeps the previous dates visible. Corrections show the date, whether a mark is added or removed, then the runs before and after with current and record counts. “Vazgeç” leaves them unchanged; “Onayla” applies the change and returns to the edited date.
 
@@ -27,7 +27,7 @@ See [examples and spoken summaries](specs/003-design-system/study.md). Choose an
 
 ## Appearance and access
 
-Use system type with 16 sp body, 14 sp dates, 22 sp titles, 28–36 sp page headings and 32–40 sp home headings. Run numerals may reach 64 sp. Use a 4 dp grid, 16–24 dp side margins and 48 dp minimum targets. At 320 dp or 200% text, wrap names and stack progress and actions. The strip opens one dated history for its chain. Measure system bar insets, virtualize long lists and keep the selected row in place on return. Never require gestures, animation or color to identify state.
+Use Android system serif for the date, masthead and page headings. Use system sans for controls with 16 sp body, 14 sp dates, 22 sp titles, 28–36 sp page headings and 32–40 sp home headings. Run numerals may reach 64 sp. Use a 4 dp grid, 16–24 dp side margins and 48 dp minimum targets. At 320 dp or 200% text, wrap names and stack progress and actions. The strip opens one dated history for its chain. Measure system bar insets, virtualize long lists and keep the selected row in place on return. Never require gestures, animation or color to identify state.
 
 | Role | Light | Dark |
 | --- | --- | --- |
