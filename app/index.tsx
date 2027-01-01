@@ -5,6 +5,8 @@ import {
 } from 'react-native';
 import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src/data/chains';
 import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native-safe-area-context';
+import {BottomBar, type Section} from '../src/shared/BottomBar';
+import {WeekOverview} from '../src/features/history/WeekOverview';
 import {Home} from '../src/features/chains/Home';
 import {IconButton} from '../src/shared/Icon';
 import {Backup} from '../src/features/backup/Backup';
@@ -19,13 +21,13 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = 'settings' | 'backup' | 'chains' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = Section | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
   const [selected, select] = useState<string | null>(null);
   const [page, navigate] = useState<Page>('chains');
-  const historyFromList = useRef(false);
+  const historyOrigin = useRef<'chains' | 'week' | 'detail'>('detail');
   const entryFromHistory = useRef(false);
   const [editing, setEditing] = useState<Chain>();
   const [saving, setSaving] = useState(false);
@@ -131,9 +133,9 @@ export default function App() {
   function back() {
     if (page === 'backup' && saving) return true;
     setOperationError(false);
-    if (page === 'history' && historyFromList.current) {
+    if (page === 'history' && historyOrigin.current !== 'detail') {
       select(null);
-      navigate('chains');
+      navigate(historyOrigin.current);
     } else if (page === 'entry' && entryFromHistory.current) navigate('history');
     else if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
     else if (page === 'backup' || page === 'archive' || page === 'appearance') navigate('settings');
@@ -163,7 +165,7 @@ export default function App() {
     else if (target === 'entry') edit(chain, 'entry');
     else {
       select(chain.id);
-      if (target === 'history') {historyFromList.current = true; navigate('history');}
+      if (target === 'history') {historyOrigin.current = 'chains'; navigate('history');}
     }
   }, [edit, mark]);
 
@@ -215,7 +217,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    settings: tr.settings, backup: tr.backup,
+    week: tr.lastWeek, settings: tr.settings, backup: tr.backup,
     history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -224,7 +226,9 @@ export default function App() {
   const body = {color: c.secondary, fontSize: 16};
   const pinned = detail ? detail.id === focusChainId : Boolean(focusChainId);
 
-  const home = !error && prefs && snapshot && page === 'chains' && !detail;
+  const root = !error && prefs && snapshot && !detail &&
+    (page === 'chains' || page === 'week' || page === 'settings') ? page : null;
+  const home = root === 'chains';
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
     <Colors.Provider value={c}>
@@ -235,11 +239,16 @@ export default function App() {
         <View style={{flex: 1}} pointerEvents={home ? 'auto' : 'none'}
           importantForAccessibility={home ? 'auto' : 'no-hide-descendants'}>
           <Home data={snapshot} settings={prefs} dark={dark} busy={saving} act={act}
-            create={() => navigate('create')} configure={() => navigate('settings')}
+            create={() => navigate('create')}
             reveal={!!home && reveal} revealed={revealed} />
         </View>
       )}
-      {!home && <ScrollView key={page + selected} style={{backgroundColor: c.surface, position: 'absolute',
+      {root === 'week' && snapshot && <WeekOverview chains={snapshot.chains} open={chain => {
+        historyOrigin.current = 'week';
+        select(chain.id);
+        navigate('history');
+      }} />}
+      {!home && root !== 'week' && <ScrollView key={page + selected} style={{backgroundColor: c.surface, position: 'absolute',
         top: 0, left: 0, right: 0, bottom: 0}}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{paddingHorizontal: width < 360 ? 16 : 24, paddingTop: 8, paddingBottom: 48,
@@ -251,14 +260,14 @@ export default function App() {
           </>
         ) : !prefs || !snapshot ? <Text style={body}>{tr.loading}</Text> : (
           <>
-            <View style={{flexDirection: 'row', alignItems: 'center', marginHorizontal: -10}}>
+            {!root && <View style={{flexDirection: 'row', alignItems: 'center', marginHorizontal: -10}}>
               <IconButton name="back" title={page === 'chains' ? tr.list : tr.back} onPress={back} />
               <View style={{flex: 1}}>
                 {page === 'chains' && <Text style={{...body, textAlign: 'center'}}>{label(snapshot.today)}</Text>}
               </View>
               {page === 'chains' && <IconButton name="more" title={tr.options} onPress={() => navigate('options')} />}
-            </View>
-            <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: compact ? 28 : 36, marginBottom: 8,
+            </View>}
+            <Text accessibilityRole="header" style={{marginTop: root ? 24 : 0, fontFamily: 'serif', fontSize: compact ? 28 : 36, marginBottom: 8,
               letterSpacing: -0.9, fontWeight: '700', color: c.ink}}>{heading}</Text>
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
@@ -305,13 +314,14 @@ export default function App() {
                   <Action icon="trash" danger disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
                 </>
               ) : detail && (
-                <ChainRow chain={detail} busy={saving} history={() => {historyFromList.current = false; navigate('history');}}
+                <ChainRow chain={detail} busy={saving} history={() => {historyOrigin.current = 'detail'; navigate('history');}}
                   edit={() => edit(detail, 'entry')} mark={() => mark(detail)} />
               )}
           </>
         )}
       </ScrollView>}
       </View>
+      {root && <BottomBar active={root} change={navigate} />}
       </SafeAreaView>
     </Colors.Provider>
     </SafeAreaProvider>

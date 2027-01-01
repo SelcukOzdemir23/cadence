@@ -42,3 +42,9 @@ Offer “Sistem”, “Açık”, “Koyu” globally and named accents per chai
 ## Backup
 
 Read “Yedekle” and “Geri yükle” with the plain text disclosure first. Show chain and entry counts, replacement warning and an option to back up before confirmation. Focus cancel by default. Rejected files announce the reason and return to file selection without changing records. Successful restore announces the count and opens the validated launch destination.
+
+## Bottom navigation
+
+Keep Bugün, Hafta and Ayarlar above the system inset. The selected tab reverses the bar surface and exposes its selected state. Stack symbols over labels when space is tight. Reserve space below scrolling content and hide the bar on nested screens. Keep creation in the Today masthead.
+
+Hafta shows the last seven local dates. Bar heights use the same scale across days, counting completed active chains. Each chain row reports completed days out of tracked days. Large type uses dated text rows. Back from a calendar returns to the section that opened it.
