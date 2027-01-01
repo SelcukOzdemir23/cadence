@@ -1,0 +1,1 @@
+- [x] Independent scenarios with measurable calendar and precision checks

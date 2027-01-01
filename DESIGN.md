@@ -62,3 +62,9 @@ contains all active chains. Drag by the handle, or use the named arrow controls.
 the draft and Back discards it. Completed items keep their positions. An archived chain retains
 its slot. The chain appearance screen offers eight optional line icons and a clear control.
 The chain name stays visible with the icon. New and migrated chains start without an icon.
+
+## Chain statistics
+
+Open İstatistikler from a chain's detail. The last seven dates follow the Week tab, including today. Show the current calendar month on the current year page. Year arrows stay within the chain's lifetime. Select a tracked month on the Monday-first map to see counts and totals. Use squares for completions, a ring for open today and distinct dot sizes for missed and untracked days.
+
+Divide explicit completions by tracked dates through today. Preserve nonzero and below-100 percentages near rounding boundaries. Sum amounts independently of completion using the unit saved on each date. Distinguish zero from missing. Keep private notes out of statistics.

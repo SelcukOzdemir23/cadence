@@ -1,0 +1,1 @@
+Use the existing rolling seven days through today. Month and year use calendar boundaries. Include open today in denominators, consistent with Week. Never convert units or infer a mark from an amount.
