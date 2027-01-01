@@ -74,7 +74,8 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun deleteConfirmed(id: String, name: String) = transaction {
-        delete("settings", "(key='focusChainId' AND value=?) OR key=?", arrayOf(id, "accent:$id"))
+        delete("settings", "(key='focusChainId' AND value=?) OR key IN (?,?,?)",
+            arrayOf(id, "accent:$id", "favorite:$id", "category:$id"))
         check(delete("chains", "id=? AND name=?", arrayOf(id, name)) == 1)
     }
 

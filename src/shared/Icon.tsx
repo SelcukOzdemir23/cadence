@@ -4,6 +4,8 @@ import Svg, {Path} from 'react-native-svg';
 import {Colors} from './theme';
 
 const paths = {
+  star: 'M12 3l3 6 6.6 1-4.8 4.7 1.1 6.5-5.9-3.1-5.9 3.1 1.1-6.5L2.4 10 9 9Z',
+  tag: 'M3 3h9l9 9-9 9-9-9ZM8 8h.1',
   cadence: 'M17 5A8.5 8.5 0 1 0 19.5 16M9 11.5L13 15.5L21 7.5',
   sort: 'M5 20V4L2 7m3-3 3 3M13 6h9m-9 6h6m-6 6h3',
   grip: 'M5 9h14M5 15h14',

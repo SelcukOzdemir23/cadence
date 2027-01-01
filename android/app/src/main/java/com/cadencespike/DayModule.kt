@@ -9,6 +9,8 @@ import kotlinx.coroutines.*
 import java.time.LocalDate
 import data.reminders
 import data.statistics
+import data.isOrganizationKey
+import data.validateOrganization
 import data.reorder
 import data.setIcon
 import java.util.UUID
@@ -53,6 +55,9 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 result.resolve(Arguments.createMap().apply {
                     putString("theme", preferences["theme"] ?: "system")
                     putString("accent", preferences["accent"] ?: "pine")
+                    putMap("organization", Arguments.createMap().apply {
+                        for ((key, value) in preferences) if (key.isOrganizationKey()) putString(key, value)
+                    })
                     putMap("accents", Arguments.createMap().apply {
                         for ((key, value) in preferences) {
                             if (key.startsWith("accent:")) {
@@ -68,14 +73,27 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         }
     }
 
+    @ReactMethod fun completionFeedback() {
+        context.runOnUiQueueThread {
+            context.currentActivity?.window?.decorView?.performHapticFeedback(
+                android.view.HapticFeedbackConstants.VIRTUAL_KEY
+            )
+        }
+    }
+
     @ReactMethod
-    fun savePreferences(theme: String, accent: String, focus: String?, accents: ReadableMap, result: Promise) {
+    fun savePreferences(theme: String, accent: String, focus: String?, accents: ReadableMap, organization: ReadableMap, result: Promise) {
         scope.launch {
             try {
                 val settings = mutableMapOf("theme" to theme, "accent" to accent)
                 focus?.let { settings["focusChainId"] = it }
                 for ((id, value) in accents.toHashMap()) {
                     if (value is String) settings["accent:$id"] = value
+                }
+                for ((key, value) in organization.toHashMap()) {
+                    require(value is String)
+                    validateOrganization(key, value)
+                    settings[key] = value
                 }
                 context.chains.saveSettings(settings)
                 refreshWidgets(context)

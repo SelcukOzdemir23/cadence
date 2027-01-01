@@ -59,6 +59,7 @@ export const store: {
   confirmDeletion(id: string, name: string): Promise<boolean>;
   mark(id: string, date: string, completed: boolean): Promise<void>;
   loadPreferences(): Promise<Preferences>;
+  completionFeedback(): void;
   savePreferences(theme: Preferences['theme'], accent: Preferences['accent'],
-    focus: Preferences['focusChainId'], accents: Preferences['accents']): Promise<void>;
+    focus: Preferences['focusChainId'], accents: Preferences['accents'], organization: Preferences['organization']): Promise<void>;
 } = NativeModules.CadenceDay;

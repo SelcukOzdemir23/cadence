@@ -72,3 +72,7 @@ Divide explicit completions by tracked dates through today. Preserve nonzero and
 ## First run
 
 The launcher and Today share a C with a check. Android controls the adaptive outline and themed tint. On an empty Today, keep creation primary. Offer restore from a file when no chains exist, or direct archive access when previous chains exist. Back returns to the originating section. Settings keeps both export and restore.
+
+## Today organization
+
+Show the completion count for tracked chains in the chosen category, including completed chains in Remaining mode. Hide category navigation until at least one active chain has a category. Stars move favorites above other rows without writing the manual order or changing launch focus. Animate the count briefly on increases unless reduced motion is enabled. App completion can request Android touch feedback when opted in. Undo stays silent.

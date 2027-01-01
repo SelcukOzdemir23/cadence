@@ -42,11 +42,12 @@ private fun SQLiteDatabase.writeRows(out: JsonWriter, table: String, fields: Lis
 
 fun ChainRepository.export(writer: Writer) = transaction {
     val out = JsonWriter(writer)
-    out.beginObject().name("format").value("cadence").name("schemaVersion").value(2L)
+    val settings = readSettings()
+    val organization = settings.filterKeys { it.isOrganizationKey() }
+    out.beginObject().name("format").value("cadence").name("schemaVersion").value(if (organization.isEmpty()) 2L else 3L)
     out.name("exportedAt").value(OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
     writeRows(out.name("chains"), "chains", chainFields)
     writeRows(out.name("dailyRecords"), "records", recordFields)
-    val settings = readSettings()
     out.name("settings").beginObject()
         .name("theme").value(settings["theme"] ?: "system")
         .name("accent").value(settings["accent"] ?: "pine")
@@ -55,6 +56,12 @@ fun ChainRepository.export(writer: Writer) = transaction {
     for ((key, value) in settings) {
         if (key.startsWith("accent:")) out.name(key.removePrefix("accent:")).value(value)
     }
-    out.endObject().endObject().endObject()
+    out.endObject()
+    if (organization.isNotEmpty()) {
+        out.name("organization").beginObject()
+        for ((key, value) in organization) out.name(key).value(value)
+        out.endObject()
+    }
+    out.endObject().endObject()
     out.flush()
 }

@@ -37,6 +37,27 @@ class BackupTest {
         }
     }
 
+    @Test fun organizationSurvivesArchiveAndBackup() {
+        Database(context, null).use { db ->
+            val repo = ChainRepository(db)
+            val id = repo.create("Oku")
+            val prefs = mapOf("category:$id" to "Kültür", "favorite:$id" to "1", "haptic" to "1")
+            repo.saveSettings(prefs)
+            repo.setArchived(id, true)
+            val json = repo.json()
+            for (bad in listOf(json.replace("Kültür", " "), json.replace("favorite:$id", "favorite:missing"),
+                json.replace("haptic", "unknown"), json.replace("\"schemaVersion\":3", "\"schemaVersion\":2"))) {
+                assertTrue(runCatching { stage(context, bad.reader()).close() }.isFailure)
+            }
+            stage(context, json.reader()).use { repo.replace(it) }
+            repo.setArchived(id, false)
+            assertEquals(prefs, repo.settings().filterKeys { it in prefs })
+            repo.deleteConfirmed(id, "Oku")
+            assertFalse(repo.settings().keys.any { it.endsWith(id) })
+            assertEquals("1", repo.settings()["haptic"])
+        }
+    }
+
     @Test fun roundTripAndRollback() {
         Database(context, null).use { source ->
             val repo = ChainRepository(source)

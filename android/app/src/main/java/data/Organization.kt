@@ -23,3 +23,14 @@ internal fun ChainRepository.reorder(ids: List<String>) = transaction {
         execSQL("UPDATE chains SET position=? WHERE id=?", arrayOf(slots[index], id))
     }
 }
+
+internal fun String.isOrganizationKey() =
+    this == "haptic" || startsWith("favorite:") || startsWith("category:")
+
+internal fun validateOrganization(key: String, value: String) {
+    require(key.isOrganizationKey())
+    if (key.startsWith("category:")) {
+        require(value.isNotBlank() && value == value.trim() && value.codePointCount(0, value.length) <= 32)
+        require(value.none { it.isISOControl() })
+    } else require(value == "1")
+}

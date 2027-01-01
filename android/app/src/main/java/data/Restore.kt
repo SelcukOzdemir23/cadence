@@ -69,16 +69,27 @@ private fun JsonReader.row(columns: List<String>, nested: (() -> Unit)? = null):
     return values
 }
 
-private fun JsonReader.settings(db: SQLiteDatabase) {
+private fun JsonReader.settings(db: SQLiteDatabase): Boolean {
+    var organized = false
     fun put(key: String, value: String) = db.execSQL("INSERT INTO settings VALUES(?,?)", arrayOf(key, value))
-    fields(listOf("theme", "accent", "focusChainId", "accents")) { key ->
+    fields(listOf("theme", "accent", "focusChainId", "accents", "organization"), "organization") { key ->
         when (key) {
             "theme" -> put(key, text().also { require(it in setOf("light", "dark", "system")) })
             "accent" -> put(key, text().also { require(it in accents) })
             "focusChainId" -> optional()?.let { put(key, it.identifier()) }
+            "organization" -> {
+                organized = true
+                fields { name ->
+                    val value = text()
+                    validateOrganization(name, value)
+                    if (name != "haptic") name.substringAfter(':').identifier()
+                    put(name, value)
+                }
+            }
             "accents" -> fields { id -> put("accent:${id.identifier()}", text().also { require(it in accents) }) }
         }
     }
+    return organized
 }
 
 private fun SQLiteDatabase.validate(day: LocalDate) {
@@ -94,11 +105,13 @@ private fun SQLiteDatabase.validate(day: LocalDate) {
         WHERE c.id<>q.chainId LIMIT 1""")
     reject("""SELECT 1 FROM settings WHERE
         (key='focusChainId' AND value NOT IN (SELECT id FROM chains WHERE state='active'))
+        OR ((key LIKE 'favorite:%' OR key LIKE 'category:%') AND substr(key,10) NOT IN (SELECT id FROM chains))
         OR (key LIKE 'accent:%' AND substr(key,8) NOT IN (SELECT id FROM chains))""")
 }
 
 private fun JsonReader.readBackup(db: SQLiteDatabase): String {
     var stamp = ""
+    var organized = false
     var version = ""
     var positions = 0
     var iconFields = 0
@@ -108,7 +121,7 @@ private fun JsonReader.readBackup(db: SQLiteDatabase): String {
             "schemaVersion" -> {
                 if (peek() != JsonToken.NUMBER) throw UnsupportedBackup()
                 version = nextString()
-                if (version != "1" && version != "2") throw UnsupportedBackup()
+                if (version != "1" && version != "2" && version != "3") throw UnsupportedBackup()
             }
             "exportedAt" -> stamp = text()
             "chains" -> {
@@ -138,11 +151,12 @@ private fun JsonReader.readBackup(db: SQLiteDatabase): String {
                 while (hasNext()) db.insertOrThrow("records", null, row(recordFields))
                 endArray()
             }
-            "settings" -> settings(db)
+            "settings" -> organized = settings(db)
         }
     }
     require(peek() == JsonToken.END_DOCUMENT && stamp.length >= 20 && stamp[10] == 'T')
-    require(iconFields == if (version == "2") positions else 0)
+    require(organized == (version == "3"))
+    require(iconFields == if (version != "1") positions else 0)
     db.validate(OffsetDateTime.parse(stamp).toLocalDate())
     return stamp
 }

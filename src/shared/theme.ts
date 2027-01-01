@@ -5,11 +5,12 @@ export const accents = ['pine', 'clay', 'iris'] as const;
 export type Preferences = {
   theme: (typeof themes)[number];
   accent: (typeof accents)[number];
+  organization: Record<string, string>;
   accents: Record<string, (typeof accents)[number]>;
   focusChainId: string | null;
 };
 
-export const defaults: Preferences = {theme: 'system', accent: 'pine', accents: {}, focusChainId: null};
+export const defaults: Preferences = {theme: 'system', accent: 'pine', organization: {}, accents: {}, focusChainId: null};
 
 export function palette(dark: boolean, accent: Preferences['accent']) {
   const colors = dark

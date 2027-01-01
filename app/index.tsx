@@ -8,6 +8,7 @@ import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native
 import {BottomBar, type Section} from '../src/shared/BottomBar';
 import {WeekOverview} from '../src/features/history/WeekOverview';
 import {OrderEditor} from '../src/features/chains/OrderEditor';
+import {CategoryEditor, changed, Feedback} from '../src/features/chains/Organization';
 import {Home} from '../src/features/chains/Home';
 import {IconButton} from '../src/shared/Icon';
 import {Backup} from '../src/features/backup/Backup';
@@ -24,7 +25,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = Section | 'statistics' | 'order' | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = Section | 'category' | 'statistics' | 'order' | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -149,7 +150,7 @@ export default function App() {
       select(null);
       navigate(historyOrigin.current);
     } else if (page === 'entry' && entryFromHistory.current) navigate('history');
-    else if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
+    else if (page === 'category' || page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
     else if (page === 'backup' || page === 'archive') navigate(recoveryOrigin.current);
     else if (page === 'appearance') navigate('settings');
     else if (page !== 'chains') navigate('chains');
@@ -158,12 +159,14 @@ export default function App() {
     return true;
   }
 
+  const haptic = prefs?.organization.haptic;
   const mark = useCallback(async (chain: Chain) => {
     if (saving) return;
     const day = chain.days[chain.days.length - 1];
     setSaving(true);
     try {
       await store.mark(chain.id, day.date, !day.completed);
+      if (!day.completed && haptic) store.completionFeedback();
       AccessibilityInfo.announceForAccessibility(chain.name + ', ' + (day.completed ? tr.open : tr.done));
       await refresh();
     } catch {
@@ -171,7 +174,7 @@ export default function App() {
     } finally {
       setSaving(false);
     }
-  }, [saving, refresh]);
+  }, [saving, refresh, haptic]);
 
   const act = useCallback((chain: Chain, target: 'detail' | 'history' | 'entry' | 'mark') => {
     if (target === 'mark') mark(chain);
@@ -186,8 +189,9 @@ export default function App() {
     if (saving) return;
     setSaving(true);
     try {
-      await store.savePreferences(next.theme, next.accent, next.focusChainId, next.accents);
+      await store.savePreferences(next.theme, next.accent, next.focusChainId, next.accents, next.organization);
       setPrefs(next);
+      if (page === 'category') navigate('options');
       setSaveError(false);
       if (next.focusChainId !== focusChainId) {
         AccessibilityInfo.announceForAccessibility(next.focusChainId ? tr.pinned : tr.cleared);
@@ -230,7 +234,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: recoveryOrigin.current === 'chains' ? tr.fromBackup : tr.backup,
+    category: 'Kategori', order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: recoveryOrigin.current === 'chains' ? tr.fromBackup : tr.backup,
     statistics: detail?.name ?? tr.statistics, history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -297,6 +301,7 @@ export default function App() {
                 <Action icon="backup" next title={tr.backup} onPress={() => openRecovery('backup')} />
                 {hasArchive && <Action icon="archive" next title={tr.archives + ' (' + snapshot.archived.length + ')'}
                   onPress={() => openRecovery('archive')} />}
+                <Feedback prefs={prefs} busy={saving} save={save} />
                 {pinned && <Action icon="pin" disabled={saving} title={tr.reset}
                   onPress={() => save({...prefs, focusChainId: null})} />}
               </>
@@ -327,6 +332,7 @@ export default function App() {
                   refresh={refresh} edit={() => edit(detail, 'entry', true)} />
               : page === 'entry' && editing ? <Entry chain={editing}
                   save={(amount, note) => finishEdit(store.saveEntry(editing.id, editing.days[6].date, amount, note))} />
+              : page === 'category' && detail ? <CategoryEditor id={detail.id} prefs={prefs} busy={saving} save={save} />
               : page === 'goal' && editing ? <GoalEditor initial={editing.nextGoal ?? editing.goal}
                   save={goal => finishEdit(store.schedule(editing.id, editing.days[6].date, goal.unit, goal.target))} />
               : page === 'create' ? <Editor onSave={create} />
@@ -339,6 +345,11 @@ export default function App() {
                   <Action icon="settings" next disabled={saving} title={tr.adjust} onPress={() => edit(detail, 'goal')} />
                   <Action icon="edit" next disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
                   <Action icon="appearance" next disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
+                  <Action icon="tag" next disabled={saving} title={'Kategori · ' + (prefs.organization['category:' + detail.id] || 'Yok')}
+                    onPress={() => navigate('category')} />
+                  <Action icon="star" disabled={saving}
+                    title={prefs.organization['favorite:' + detail.id] ? 'Favorilerden çıkar' : 'Favorilere ekle'}
+                    onPress={() => save(changed(prefs, 'favorite:' + detail.id, prefs.organization['favorite:' + detail.id] ? undefined : '1'))} />
                   <Reminder dark={dark} chain={detail} allowed={snapshot.notificationsAllowed} refresh={refresh} />
                   <Action icon="pin" disabled={saving} title={pinned ? tr.reset : tr.pin}
                     onPress={() => save({...prefs, focusChainId: pinned ? null : detail.id})} />

@@ -1,0 +1,3 @@
+Run typecheck and Android instrumentation. Exercise Today filters, ordering, completion and restart.
+
+Android 14 emulator on 2027-01-01. TypeScript and 18 non-demo tests passed including v1/v2 compatibility, v3 preferences, invalid references, archive and deletion. Seeded three synthetic chains. Favorited Yürüyüş and assigned Spor. Checked the filtered Remaining count from 0/1 to 1/1, undo and restart. Verified 2/3 across all categories, favorite position, saved feedback preference, both themes and 320 dp at 200% type. ARM64 build passed. Physical vibration, TalkBack and reduced-motion behavior remain unverified on hardware.
