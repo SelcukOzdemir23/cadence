@@ -13,7 +13,7 @@ file includes notes in plain text. The user chooses its destination.
 | settings | object containing restorable app preferences |
 
 Use the [domain constraints](../data-model.md). Encode local dates as YYYY-MM-DD and
-absent optional values as null. Exclude derived runs and device-specific widget IDs.
+absent optional values as null. Exclude derived runs and device-specific widget IDs and local reminder schedules.
 Validate the whole file before showing chain and record counts. Reject unsupported versions,
 invalid references, duplicate IDs or chain/date pairs, and invalid dates or quantities.
 Use the export date in the originating local calendar to check future records. Include

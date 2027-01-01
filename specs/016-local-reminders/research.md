@@ -1,0 +1,1 @@
+Use Android inexact alarms for non-critical reminders. See https://developer.android.com/develop/background-work/services/alarms/schedule and https://developer.android.com/develop/ui/views/notifications/notification-permission. Keep native picker and semantic tabs.

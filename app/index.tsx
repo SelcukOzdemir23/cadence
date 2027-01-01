@@ -13,6 +13,7 @@ import {Backup} from '../src/features/backup/Backup';
 import {Timeline} from '../src/features/history/Timeline';
 import {ChainRow} from '../src/features/chains/ChainRow';
 import {Archive} from '../src/features/chains/Archive';
+import {Reminder} from '../src/features/chains/Reminder';
 import {Entry} from '../src/features/chains/Entry';
 import {GoalEditor} from '../src/features/chains/Quantity';
 import {Editor} from '../src/features/chains/Editor';
@@ -45,6 +46,10 @@ export default function App() {
   const detail = snapshot?.chains.find(chain => chain.id === selected);
 
   const c = palette(dark, (detail && prefs?.accents[detail.id]) ?? accent);
+
+  useEffect(() => {
+    store.navigationTheme(dark, c.surface);
+  }, [dark, c.surface]);
 
   const pendingChain = useRef<string | null>(null);
 
@@ -305,10 +310,11 @@ export default function App() {
                   <Action icon="settings" next disabled={saving} title={tr.adjust} onPress={() => edit(detail, 'goal')} />
                   <Action icon="edit" next disabled={saving} title={tr.rename} onPress={() => navigate('rename')} />
                   <Action icon="appearance" next disabled={saving} title={tr.appearance} onPress={() => navigate('appearance')} />
+                  <Reminder dark={dark} chain={detail} allowed={snapshot.notificationsAllowed} refresh={refresh} />
                   <Action icon="pin" disabled={saving} title={pinned ? tr.reset : tr.pin}
                     onPress={() => save({...prefs, focusChainId: pinned ? null : detail.id})} />
                   <View style={{borderTopWidth: 1, borderColor: c.line, paddingTop: 16}}>
-                    <Text style={body}>{tr.archiveHint}</Text>
+                    <Text style={body}>{tr.archiveHint}{detail.reminder ? ' Hatırlatma kapanır.' : ''}</Text>
                     <Action icon="archive" disabled={saving} title={tr.archive} onPress={() => manage(detail, 'archive')} />
                   </View>
                   <Action icon="trash" danger disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />

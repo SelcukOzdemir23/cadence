@@ -7,6 +7,7 @@ import com.facebook.react.module.model.ReactModuleInfoProvider
 import com.facebook.react.bridge.*
 import kotlinx.coroutines.*
 import java.time.LocalDate
+import data.reminders
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
@@ -142,13 +143,55 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
         null
     }
 
+    @ReactMethod fun notificationsEnabled(result: Promise) = command(result, false) {
+        Reminders.allowed(context)
+    }
+
+    @ReactMethod fun navigationTheme(dark: Boolean, surface: String) {
+        context.runOnUiQueueThread {
+            val window = context.currentActivity?.window ?: return@runOnUiQueueThread
+            if (android.os.Build.VERSION.SDK_INT >= 26) {
+                window.navigationBarColor = android.graphics.Color.parseColor(surface)
+                androidx.core.view.WindowCompat.getInsetsController(window, window.decorView)
+                    .isAppearanceLightNavigationBars = !dark
+            }
+        }
+    }
+
+    @ReactMethod fun pickTime(initial: String, dark: Boolean, result: Promise) {
+        context.runOnUiQueueThread {
+            val activity = context.currentActivity
+            if (activity == null || activity.isFinishing || activity.isDestroyed) {
+                result.reject("CLOCK", "No activity")
+                return@runOnUiQueueThread
+            }
+            val time = java.time.LocalTime.parse(initial)
+            val theme = if (dark) android.R.style.Theme_Material_Dialog_Alert
+                else android.R.style.Theme_Material_Light_Dialog_Alert
+            android.app.TimePickerDialog(activity, theme, { _, hour, minute ->
+                result.resolve(java.time.LocalTime.of(hour, minute).toString())
+            }, time.hour, time.minute, true).apply {
+                setOnCancelListener { result.resolve(null) }
+                show()
+            }
+        }
+    }
+
+    @ReactMethod fun setReminder(id: String, time: String?, result: Promise) = command(result, false) {
+        Reminders.configure(context, id, time)
+        null
+    }
+
     @ReactMethod fun read(result: Promise) = command(result, false) {
         val snapshot = context.chains.read()
+        val times = context.chains.reminders(snapshot.today).associate { it.id to it.time.toString() }
+        if (times.isNotEmpty()) Reminders.refresh(context)
         if (snapshot.today != lastWidgetDay) {
             lastWidgetDay = snapshot.today
             scope.launch { refreshWidgets(context) }
         }
         Arguments.createMap().apply {
+            putBoolean("notificationsAllowed", Reminders.allowed(context))
             putString("today", snapshot.today.toString())
             putArray("archived", Arguments.createArray().apply {
                 for (item in snapshot.archived) pushMap(Arguments.createMap().apply {
@@ -162,6 +205,7 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 for (chain in snapshot.chains) pushMap(Arguments.createMap().apply {
                     putString("id", chain.id)
                     putString("name", chain.name)
+                    putString("reminder", times[chain.id])
                     putMap("goal", chain.entry.goal.toMap())
                     putMap("nextGoal", chain.nextGoal?.toMap())
                     putString("amount", chain.entry.amount)

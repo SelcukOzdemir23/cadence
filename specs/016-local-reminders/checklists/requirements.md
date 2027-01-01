@@ -1,0 +1,1 @@
+- [x] Testable local-only scope and opt-in behavior

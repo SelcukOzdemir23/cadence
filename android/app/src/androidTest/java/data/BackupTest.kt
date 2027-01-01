@@ -48,8 +48,11 @@ class BackupTest {
             repo.schedule(a, "bölüm", "1")
             repo.setArchived(b, true)
             repo.saveSettings(mapOf("theme" to "dark", "accent" to "iris", "focusChainId" to a, "accent:$a" to "clay"))
+            val now = java.time.ZonedDateTime.now()
+            repo.setReminder(a, "19:20", now)
             val original = repo.read()
             val json = repo.json()
+            assertFalse(json.contains("reminders"))
             assertFalse(json.contains("widgetId"))
             assertFalse(json.contains("longest"))
             stage(context, json.reader()).use { preview ->
@@ -57,15 +60,20 @@ class BackupTest {
                 assertEquals(1, preview.records)
                 Database(context, null).use { dest ->
                     val other = ChainRepository(dest)
+                    val previous = other.create("Eski")
+                    other.setReminder(previous, "11:30", now)
                     other.replace(preview)
+                    assertTrue(other.reminders(now.toLocalDate()).isEmpty())
                     assertEquals(original, other.read())
                     assertEquals(repo.settings(), other.settings())
                     other.rename(a, "Yeni ad")
                     other.saveSettings(mapOf("theme" to "light"))
+                    other.setReminder(a, "12:30", now)
                     val prior = other.read()
                     dest.writableDatabase.execSQL("CREATE TRIGGER fail BEFORE INSERT ON records BEGIN SELECT RAISE(ABORT,'test'); END")
                     assertTrue(runCatching { other.replace(preview) }.isFailure)
                     assertEquals(prior, other.read())
+                    assertEquals("12:30", other.reminders(now.toLocalDate()).single().time.toString())
                     assertEquals("light", other.settings()["theme"])
                 }
             }

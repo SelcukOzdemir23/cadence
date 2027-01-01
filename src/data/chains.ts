@@ -9,6 +9,7 @@ export type History = {days: HistoryDay[]; periods: Period[]};
 export type Summary = {current: number; longest: number; periods: Period[]};
 export type Preview = {token: string; date: string; completed: boolean; before: Summary; after: Summary};
 export type Chain = {
+  reminder: string | null;
   start: string;
   goal: Goal;
   nextGoal: Goal | null;
@@ -23,9 +24,13 @@ export type Chain = {
 };
 export type Identity = Pick<Chain, 'id' | 'name'>;
 export type Archived = Identity & {total: number; last: string | null};
-export type Snapshot = {today: string; chains: Chain[]; archived: Archived[]};
+export type Snapshot = {notificationsAllowed: boolean; today: string; chains: Chain[]; archived: Archived[]};
 
 export const store: {
+  pickTime(initial: string, dark: boolean): Promise<string | null>;
+  setReminder(id: string, time: string | null): Promise<void>;
+  notificationsEnabled(): Promise<boolean>;
+  navigationTheme(dark: boolean, surface: string): void;
   history(id: string, month: string): Promise<History>;
   preview(id: string, date: string): Promise<Preview>;
   confirm(token: string): Promise<void>;

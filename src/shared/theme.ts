@@ -18,6 +18,7 @@ export function palette(dark: boolean, accent: Preferences['accent']) {
   return {
     danger: dark ? '#FFB5AA' : '#A62B23',
     subtle: colors[accent] + (dark ? '1C' : '10'),
+    navigation: dark ? '#21372F' : '#EFF2EC',
     surface: dark ? '#182722' : '#FCFCF7',
     ink: dark ? '#FCFCF7' : '#182722',
     secondary: dark ? '#C0CEC7' : '#52605A',
