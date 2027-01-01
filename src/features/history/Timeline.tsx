@@ -2,6 +2,7 @@ import React, {useContext, useEffect, useState} from 'react';
 import {Pressable, Text, View, useWindowDimensions} from 'react-native';
 import {store, type Chain, type History, type Preview} from '../../data/chains';
 import {Action} from '../../shared/Action';
+import {IconButton} from '../../shared/Icon';
 import {Colors} from '../../shared/theme';
 import {interval, label, tr} from '../../shared/tr';
 import {localized} from '../chains/Quantity';
@@ -43,6 +44,7 @@ export function Timeline({chain, today, refresh, edit}: Props) {
     if (month > last) {setMonth(last); return;}
     store.history(chain.id, month).then(data => {
       if (!active) return;
+      if (!data.days.length) {setError(tr.empty); return;}
       setHistory(data);
       select(previous => data.days.some(d => d.date === previous)
         ? previous : data.days[data.days.length - 1].date);
@@ -94,13 +96,19 @@ export function Timeline({chain, today, refresh, edit}: Props) {
   );
 
   return <>
-    <Text accessibilityRole="header" style={{...text, fontSize: 22, fontWeight: '600'}}>
-      {monthFormat.format(asDate(month))}
-    </Text>
-    <View style={{flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', gap: 8}}>
-      {month > first && <Action title={tr.previousMonth} onPress={() => setMonth(shift(month, -1))} />}
+    <View style={{flexDirection: 'row', alignItems: 'center', gap: 4}}>
+      {month > first && <IconButton name="previous" title={tr.previousMonth} onPress={() => {setError(''); setMonth(shift(month, -1));}} />}
+      <Text accessibilityRole="header" style={{...text, flex: 1, fontSize: 23, fontWeight: '600'}}>
+        {monthFormat.format(asDate(month))}
+      </Text>
+      {month < last && <IconButton name="next" title={tr.nextMonth} onPress={() => {setError(''); setMonth(shift(month, 1));}} />}
+    </View>
+    <View style={{flexDirection: 'row', flexWrap: 'wrap', gap: 16, alignItems: 'center'}}>
+      {history && <Text style={{...text, color: c.secondary, flexGrow: 1}}>
+        {history.days.filter(d => d.completed).length} gün tamamlandı
+      </Text>}
+      {month !== last && <Action title={tr.today} onPress={() => {setError(''); setMonth(last); select(today);}} />}
       {!narrow && <Action title={list ? tr.calendar : tr.dates} onPress={() => showList(!list)} />}
-      {month < last && <Action title={tr.nextMonth} onPress={() => setMonth(shift(month, 1))} />}
     </View>
     {error !== '' && <Text accessibilityRole="alert" style={text}>{error}</Text>}
     {!history && (error ? <Action title={tr.retry} onPress={() => {setError(''); reload(n => n + 1);}} />
@@ -113,7 +121,7 @@ export function Timeline({chain, today, refresh, edit}: Props) {
       {cells.map((item, index) => {
         const num = index - offset + 1;
         if (!item) return <View key={index} style={{width: '14.2857%', height: 52, justifyContent: 'center'}}>
-          <Text style={{textAlign: 'center', color: c.line}}>{num > 0 ? num : ''}</Text>
+          <Text style={{textAlign: 'center', color: c.secondary, opacity: 0.68}}>{num > 0 ? num : ''}</Text>
         </View>;
         const selected = item.date === date;
         const isToday = item.date === today;
@@ -137,7 +145,11 @@ export function Timeline({chain, today, refresh, edit}: Props) {
             accessibilityLabel={description} onPress={() => select(item.date)}
             style={{width: '14.2857%', minHeight: 52,
               alignItems: 'center', justifyContent: 'center'}}>
-            <View style={{width: 44, height: 44, borderRadius: 22, alignItems: 'center',
+            {item.completed && index % 7 > 0 && cells[index - 1]?.completed &&
+              <View style={{position: 'absolute', left: 0, width: '50%', height: 9, backgroundColor: c.accent}} />}
+            {item.completed && index % 7 < 6 && cells[index + 1]?.completed &&
+              <View style={{position: 'absolute', right: 0, width: '50%', height: 9, backgroundColor: c.accent}} />}
+            <View style={{width: 44, backgroundColor: selected ? c.surface : 'transparent', height: 44, borderRadius: 22, alignItems: 'center',
                   justifyContent: 'center', borderWidth: 2, borderColor: selected ? c.accent : 'transparent'}}>
                   <View style={{width: 34, height: 34, borderRadius: 17, alignItems: 'center',
                     justifyContent: 'center', backgroundColor: item.completed ? c.accent : c.surface}}>
@@ -145,7 +157,7 @@ export function Timeline({chain, today, refresh, edit}: Props) {
                     {!item.completed && !isToday && <View style={{width: 8, height: 2, backgroundColor: c.secondary}} />}
                   </View>
                 </View>
-            {isToday && <View style={{backgroundColor: c.accent, height: 2, width: 18}} />}
+            {isToday && <View style={{position: 'absolute', bottom: 1, backgroundColor: c.accent, height: 2, width: 18}} />}
           </Pressable>
         );
       })}

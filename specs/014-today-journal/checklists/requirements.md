@@ -1,0 +1,2 @@
+- [x] Independent user journeys with observable outcomes
+- [x] No change to completion rules, data format or privacy

@@ -16,6 +16,7 @@ export function CheckIn({chain, busy, edit, mark}: Props) {
   const progress = amount !== null
     ? localized(amount) + (target !== null ? ' / ' + localized(target) : '') + (unit ? ' ' + unit : '')
     : target !== null ? tr.goal + ' ' + localized(target) + (unit ? ' ' + unit : '') : tr.editEntry;
+  const fraction = amount !== null && Number(target) > 0 ? Number(amount) / Number(target) : NaN;
   const today = chain.days[6];
   const done = today.completed;
   const action = done ? tr.undo : tr.complete;
@@ -27,15 +28,22 @@ export function CheckIn({chain, busy, edit, mark}: Props) {
         style={({pressed}) => ({minHeight: 48, flexDirection: 'row', gap: 8, alignItems: 'center',
           flex: stack ? undefined : 1, opacity: pressed ? 0.55 : 1})}>
         <Icon name="edit" color={c.secondary} size={17} />
-        <Text style={{color: amount === null ? c.secondary : c.ink, fontSize: 16, flexShrink: 1}}>{progress}</Text>
+        <View style={{flexShrink: 1, gap: 5}}>
+          <Text style={{color: amount === null ? c.secondary : c.ink, fontSize: 16}}>{progress}</Text>
+          {Number.isFinite(fraction) && (
+            <View style={{height: 3, backgroundColor: c.line}}>
+              <View style={{height: 3, width: `${Math.min(1, fraction) * 100}%`, backgroundColor: c.accent}} />
+            </View>
+          )}
+        </View>
       </Pressable>
       <Pressable accessibilityRole="button" accessibilityLabel={chain.name + ', ' + action}
         accessibilityState={{disabled: busy}} disabled={busy} onPress={mark}
-        style={({pressed}) => ({minHeight: 48, minWidth: 124, paddingHorizontal: 16,
-          paddingVertical: 10, borderRadius: 14, backgroundColor: done ? c.subtle : c.accent,
+        style={({pressed}) => ({minHeight: 48, minWidth: 126, paddingHorizontal: 14,
+          paddingVertical: 10, borderRadius: 24, backgroundColor: done ? 'transparent' : c.accent,
           flexDirection: 'row', alignItems: 'center', gap: 8, justifyContent: 'center',
           opacity: pressed ? 0.65 : 1})}>
-        {done && <Icon name="undo" size={16} color={c.accent} />}
+        <Icon name={done ? "undo" : "check"} size={17} color={done ? c.accent : c.surface} />
         <Text style={{color: done ? c.accent : c.surface, textAlign: 'center', flexShrink: 1,
           fontSize: 16, fontWeight: '600'}}>{action}</Text>
       </Pressable>

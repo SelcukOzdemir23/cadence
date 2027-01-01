@@ -1,0 +1,2 @@
+# Interaction references
+[Loop](https://loophabits.org/) motivates visible history. [Asusual](https://github.com/nisabmohd/asusual) keeps daily actions close to their context. Draw original connected dates with no external assets. Follow [React Native list guidance](https://reactnative.dev/docs/optimizing-flatlist-configuration), [Vercel mobile rules](https://github.com/vercel-labs/agent-skills/tree/main/skills/react-native-skills) and [Android touch sizes](https://developer.android.com/guide/topics/ui/accessibility/apps).

@@ -2,13 +2,19 @@ package data
 import androidx.test.platform.app.InstrumentationRegistry
 import java.time.LocalDate
 import org.junit.Test
+import org.junit.Before
+import org.junit.Assume.assumeTrue
 
 class DesignDemo {
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
+    @Before fun requireDemo() {
+        assumeTrue(InstrumentationRegistry.getArguments().getString("demo") == "true")
+        check(android.os.Build.MODEL.contains("sdk") && context.packageName == "dev.cadence.preview")
+    }
+
     @Test fun seed() {
-        check(android.os.Build.MODEL.contains("sdk"))
-        val context = InstrumentationRegistry.getInstrumentation().targetContext
-        check(context.packageName == "dev.cadence.preview")
-        context.deleteDatabase("cadence.db")
+        check(!context.getDatabasePath("cadence.db").exists())
         Database(context).use { db ->
             val today = LocalDate.now()
             var date = today.minusDays(14)
@@ -28,8 +34,7 @@ class DesignDemo {
         }
     }
     @Test fun many() {
-        check(android.os.Build.MODEL.contains("sdk"))
-        Database(InstrumentationRegistry.getInstrumentation().targetContext).use { db ->
+        Database(context).use { db ->
             val repo = ChainRepository(db)
             for (i in repo.read().chains.size+1..100) repo.create("Zincir $i")
         }

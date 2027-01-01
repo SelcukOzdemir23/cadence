@@ -25,6 +25,8 @@ export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
   const [selected, select] = useState<string | null>(null);
   const [page, navigate] = useState<Page>('chains');
+  const historyFromList = useRef(false);
+  const entryFromHistory = useRef(false);
   const [editing, setEditing] = useState<Chain>();
   const [saving, setSaving] = useState(false);
   const [snapshot, setSnapshot] = useState<Snapshot>();
@@ -113,22 +115,27 @@ export default function App() {
     }
   }
 
-  function edit(chain: Chain, form: 'entry' | 'goal') {
+  const edit = useCallback((chain: Chain, form: 'entry' | 'goal', fromHistory = false) => {
+    entryFromHistory.current = fromHistory;
     setEditing(chain);
     navigate(form);
-  }
+  }, []);
 
   async function finishEdit(command: Promise<void>) {
     await command;
     await refresh();
-    navigate('chains');
+    navigate(entryFromHistory.current ? 'history' : 'chains');
     AccessibilityInfo.announceForAccessibility(tr.saved);
   }
 
   function back() {
     if (page === 'backup' && saving) return true;
     setOperationError(false);
-    if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
+    if (page === 'history' && historyFromList.current) {
+      select(null);
+      navigate('chains');
+    } else if (page === 'entry' && entryFromHistory.current) navigate('history');
+    else if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
     else if (page === 'backup' || page === 'archive' || page === 'appearance') navigate('settings');
     else if (page !== 'chains') navigate('chains');
     else if (selected) select(null);
@@ -142,6 +149,7 @@ export default function App() {
     setSaving(true);
     try {
       await store.mark(chain.id, day.date, !day.completed);
+      AccessibilityInfo.announceForAccessibility(chain.name + ', ' + (day.completed ? tr.open : tr.done));
       await refresh();
     } catch {
       setError(true);
@@ -155,9 +163,9 @@ export default function App() {
     else if (target === 'entry') edit(chain, 'entry');
     else {
       select(chain.id);
-      if (target === 'history') navigate('history');
+      if (target === 'history') {historyFromList.current = true; navigate('history');}
     }
-  }, [mark]);
+  }, [edit, mark]);
 
   async function save(next: Preferences) {
     if (saving) return;
@@ -250,7 +258,7 @@ export default function App() {
               </View>
               {page === 'chains' && <IconButton name="more" title={tr.options} onPress={() => navigate('options')} />}
             </View>
-            <Text accessibilityRole="header" style={{fontSize: compact ? 28 : 36, marginBottom: 8,
+            <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: compact ? 28 : 36, marginBottom: 8,
               letterSpacing: -0.9, fontWeight: '700', color: c.ink}}>{heading}</Text>
             {operationError && <Text accessibilityRole="alert" style={body}>{tr.failed}</Text>}
             {saveError && <Text accessibilityRole="alert" style={body}>{tr.preferenceError}</Text>}
@@ -273,7 +281,7 @@ export default function App() {
             }} />
               : page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
               : page === 'history' && detail ? <Timeline chain={detail} today={snapshot.today}
-                  refresh={refresh} edit={() => edit(detail, 'entry')} />
+                  refresh={refresh} edit={() => edit(detail, 'entry', true)} />
               : page === 'entry' && editing ? <Entry chain={editing}
                   save={(amount, note) => finishEdit(store.saveEntry(editing.id, editing.days[6].date, amount, note))} />
               : page === 'goal' && editing ? <GoalEditor initial={editing.nextGoal ?? editing.goal}
@@ -297,7 +305,7 @@ export default function App() {
                   <Action icon="trash" danger disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
                 </>
               ) : detail && (
-                <ChainRow chain={detail} busy={saving} history={() => navigate('history')}
+                <ChainRow chain={detail} busy={saving} history={() => {historyFromList.current = false; navigate('history');}}
                   edit={() => edit(detail, 'entry')} mark={() => mark(detail)} />
               )}
           </>
