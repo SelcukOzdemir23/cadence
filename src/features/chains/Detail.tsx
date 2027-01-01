@@ -6,8 +6,8 @@ import {Colors} from '../../shared/theme';
 import {interval, tr} from '../../shared/tr';
 import {localized} from './Quantity';
 
-type Props = {chain: Chain; edit?: () => void; history: () => void};
-export function Detail({chain, edit, history}: Props) {
+type Props = {stats: () => void; chain: Chain; edit?: () => void; history: () => void};
+export function Detail({chain, edit, history, stats}: Props) {
   const c = useContext(Colors);
   const text = {fontSize: 16, color: c.secondary};
   const next = chain.nextGoal;
@@ -16,6 +16,7 @@ export function Detail({chain, edit, history}: Props) {
       {chain.note && <Text selectable style={{...text, color: c.ink}}>{chain.note}</Text>}
       <View style={{borderTopWidth: 1, borderColor: c.line, marginTop: 14, paddingTop: 4}}>
         {edit && <Action icon="edit" title={tr.editEntry} onPress={edit} />}
+        <Action icon="week" title={tr.statistics} onPress={stats} next />
         <Action icon="history" title={tr.timeline} onPress={history} next />
       </View>
       {next && <Text style={text}>

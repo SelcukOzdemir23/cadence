@@ -9,9 +9,10 @@ import {CheckIn} from './CheckIn';
 import {Detail} from './Detail';
 import {tr} from '../../shared/tr';
 
-type Props = {history: () => void; edit: () => void; chain: Chain; open?: () => void; mark: () => void; busy: boolean};
+type Props = {history: () => void; edit: () => void; chain: Chain; mark: () => void; busy: boolean} &
+  ({open: () => void; stats?: never} | {open?: never; stats: () => void});
 
-export function ChainRow({chain, open, mark, busy, edit, history}: Props) {
+export function ChainRow({chain, open, mark, busy, edit, history, stats}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
   const narrow = width <= 320 || fontScale > 1.35;
@@ -46,7 +47,7 @@ export function ChainRow({chain, open, mark, busy, edit, history}: Props) {
       {!open && broken
         ? <Resume chain={chain} mark={mark} busy={busy} />
         : <CheckIn chain={chain} mark={mark} busy={busy} edit={edit} />}
-      {!open && <Detail chain={chain} edit={broken ? edit : undefined} history={history} />}
+      {!open && <Detail stats={stats} chain={chain} edit={broken ? edit : undefined} history={history} />}
     </View>
   );
 }

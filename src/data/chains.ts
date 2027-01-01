@@ -6,6 +6,13 @@ export type Goal = {unit: string | null; target: string | null};
 export type Period = {start: string; end: string; length: number};
 export type HistoryDay = {date: string; completed: boolean; goal: Goal; amount: string | null; note: string | null};
 export type History = {days: HistoryDay[]; periods: Period[]};
+export type Counts = {
+  tracked: number;
+  completed: number;
+  totals: {unit: string | null; amount: string}[];
+};
+export type MonthStats = Counts & {states: string; offset: number};
+export type Statistics = {week: Counts; year: Counts; months: MonthStats[]};
 export type Summary = {current: number; longest: number; periods: Period[]};
 export type Preview = {token: string; date: string; completed: boolean; before: Summary; after: Summary};
 export const symbols = {
@@ -39,6 +46,7 @@ export const store: {
   setReminder(id: string, time: string | null): Promise<void>;
   notificationsEnabled(): Promise<boolean>;
   navigationTheme(dark: boolean, surface: string): void;
+  statistics(id: string, year: number): Promise<Statistics>;
   history(id: string, month: string): Promise<History>;
   preview(id: string, date: string): Promise<Preview>;
   confirm(token: string): Promise<void>;

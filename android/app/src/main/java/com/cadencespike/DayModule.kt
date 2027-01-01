@@ -8,6 +8,7 @@ import com.facebook.react.bridge.*
 import kotlinx.coroutines.*
 import java.time.LocalDate
 import data.reminders
+import data.statistics
 import data.reorder
 import data.setIcon
 import java.util.UUID
@@ -99,6 +100,31 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
             putString("end", period.end.toString())
             putInt("length", period.length)
         })
+    }
+
+    private fun data.Counts.toMap() = Arguments.createMap().apply {
+        putInt("tracked", tracked)
+        putInt("completed", completed)
+        putArray("totals", Arguments.createArray().apply {
+            for ((unit, amount) in totals) pushMap(Arguments.createMap().apply {
+                putString("unit", unit)
+                putString("amount", amount)
+            })
+        })
+    }
+
+    @ReactMethod fun statistics(id: String, year: Int, result: Promise) = command(result, false) {
+        val stats = context.chains.statistics(id, year)
+        Arguments.createMap().apply {
+            putMap("week", stats.week.toMap())
+            putMap("year", stats.year.toMap())
+            putArray("months", Arguments.createArray().apply {
+                for (month in stats.months) pushMap(month.summary.toMap().apply {
+                    putString("states", month.states)
+                    putInt("offset", month.offset)
+                })
+            })
+        }
     }
 
     @ReactMethod fun history(id: String, month: String, result: Promise) = command(result, false) {

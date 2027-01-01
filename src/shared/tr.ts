@@ -1,4 +1,5 @@
 export const tr = {
+  statistics: 'İstatistikler', previousYear: 'Önceki yıl', nextYear: 'Sonraki yıl',
   reorder: 'Zincirleri sırala',
   settings: 'Ayarlar',
   backup: 'Yedekleme',

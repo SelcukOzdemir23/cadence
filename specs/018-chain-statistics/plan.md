@@ -1,0 +1,1 @@
+Load the selected year for one chain on demand. Aggregate SQLite decimal strings with BigDecimal in Kotlin. Pass summaries and compact day states to React Native. Draw local mini calendars. Verify on API 34.

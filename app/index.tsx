@@ -11,6 +11,7 @@ import {OrderEditor} from '../src/features/chains/OrderEditor';
 import {Home} from '../src/features/chains/Home';
 import {IconButton} from '../src/shared/Icon';
 import {Backup} from '../src/features/backup/Backup';
+import {ChainStatistics} from '../src/features/history/ChainStatistics';
 import {Timeline} from '../src/features/history/Timeline';
 import {ChainRow} from '../src/features/chains/ChainRow';
 import {Archive} from '../src/features/chains/Archive';
@@ -23,7 +24,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = Section | 'order' | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = Section | 'statistics' | 'order' | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -224,7 +225,7 @@ export default function App() {
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
     order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: tr.backup,
-    history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
+    statistics: detail?.name ?? tr.statistics, history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
   }[page];
@@ -275,6 +276,7 @@ export default function App() {
             {!root && <View style={{flexDirection: 'row', alignItems: 'center', marginHorizontal: -10}}>
               <IconButton name="back" title={page === 'chains' ? tr.list : tr.back} onPress={back} />
               <View style={{flex: 1}}>
+                {page === 'statistics' && <Text style={{...body, marginRight: 48, textAlign: 'center'}}>{tr.statistics}</Text>}
                 {page === 'chains' && <Text style={{...body, textAlign: 'center'}}>{label(snapshot.today)}</Text>}
               </View>
               {page === 'chains' && <IconButton name="more" title={tr.options} onPress={() => navigate('options')} />}
@@ -314,6 +316,7 @@ export default function App() {
                       setSaving(false);
                     }
                   }} />
+              : page === 'statistics' && detail ? <ChainStatistics chain={detail} today={snapshot.today} />
               : page === 'history' && detail ? <Timeline chain={detail} today={snapshot.today}
                   refresh={refresh} edit={() => edit(detail, 'entry', true)} />
               : page === 'entry' && editing ? <Entry chain={editing}
@@ -340,7 +343,7 @@ export default function App() {
                   <Action icon="trash" danger disabled={saving} title={tr.remove} onPress={() => manage(detail, 'delete')} />
                 </>
               ) : detail && (
-                <ChainRow chain={detail} busy={saving} history={() => {historyOrigin.current = 'detail'; navigate('history');}}
+                <ChainRow chain={detail} stats={() => navigate('statistics')} busy={saving} history={() => {historyOrigin.current = 'detail'; navigate('history');}}
                   edit={() => edit(detail, 'entry')} mark={() => mark(detail)} />
               )}
           </>

@@ -33,6 +33,25 @@ class DesignDemo {
             repo.saveSettings(mapOf("accent:$b" to "clay", "accent:$c" to "iris"))
         }
     }
+    @Test fun statistics() {
+        Database(context).use { db ->
+            val today = LocalDate.now()
+            var date = LocalDate.of(today.year - 1, 1, 1)
+            val repo = ChainRepository(db) { date }
+            check(db.readableDatabase.rawQuery("SELECT 1 FROM chains", null).use { !it.moveToFirst() })
+            val id = repo.create("Kitap oku", "sayfa", "30")
+            var i = 0
+            while (date < today) {
+                i++
+                if (i % 13 !in 2..4 && i % 8 != 0) repo.mark(id, date.toString(), true)
+                if (i % 3 != 0) repo.saveEntry(id, date.toString(), (i % 20 + 10).toString(), null)
+                date = date.plusDays(1)
+            }
+            date = today
+            repo.saveEntry(id, date.toString(), "12", null)
+        }
+    }
+
     @Test fun many() {
         Database(context).use { db ->
             val repo = ChainRepository(db)
