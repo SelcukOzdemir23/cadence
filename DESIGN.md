@@ -54,3 +54,11 @@ Hafta shows the last seven local dates. Bar heights use the same scale across da
 A chain's options show an optional local time. Open the Android clock first. Only ask for notification permission after time selection. Cancel preserves the previous setting. When access is blocked, give a settings route and keep removal available. Display the time in 24-hour format.
 
 Reminders run on the device. Android may batch them. A tap opens the chain without recording completion. The notification includes the name and omits amounts and notes. A completed day suppresses the alert. Archive, deletion and backup replacement remove the rule. Device alarm times are excluded from portable JSON.
+
+## Chain organization
+
+Show the order control beside add on Today with two or more active chains. The editor always
+contains all active chains. Drag by the handle, or use the named arrow controls. Save commits
+the draft and Back discards it. Completed items keep their positions. An archived chain retains
+its slot. The chain appearance screen offers eight optional line icons and a clear control.
+The chain name stays visible with the icon. New and migrated chains start without an icon.

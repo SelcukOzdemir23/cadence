@@ -6,7 +6,7 @@ import java.io.Writer
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
 
-internal val chainFields = listOf("id", "name", "createdAt", "updatedAt", "startDate", "state", "currentQuantityConfigId")
+internal val chainFields = listOf("id", "name", "createdAt", "updatedAt", "startDate", "state", "currentQuantityConfigId", "icon")
 internal val configFields = listOf("id", "chainId", "effectiveFrom", "unitLabel", "target")
 internal val recordFields = listOf("id", "chainId", "localDate", "completed", "amount", "unitLabelSnapshot",
     "targetSnapshot", "note", "createdAt", "updatedAt")
@@ -19,7 +19,8 @@ internal fun SQLiteDatabase.readSettings() = buildMap {
 
 private fun SQLiteDatabase.writeRows(out: JsonWriter, table: String, fields: List<String>, owner: String? = null) {
     val filter = if (owner == null) "" else " WHERE chainId=?"
-    val sql = "SELECT ${fields.joinToString()} FROM $table$filter ORDER BY rowid"
+    val order = if (table == "chains") "position,rowid" else "rowid"
+    val sql = "SELECT ${fields.joinToString()} FROM $table$filter ORDER BY $order"
     out.beginArray()
     rawQuery(sql, owner?.let { arrayOf(it) }).use { rows ->
         while (rows.moveToNext()) {
@@ -41,7 +42,7 @@ private fun SQLiteDatabase.writeRows(out: JsonWriter, table: String, fields: Lis
 
 fun ChainRepository.export(writer: Writer) = transaction {
     val out = JsonWriter(writer)
-    out.beginObject().name("format").value("cadence").name("schemaVersion").value(1L)
+    out.beginObject().name("format").value("cadence").name("schemaVersion").value(2L)
     out.name("exportedAt").value(OffsetDateTime.now().format(DateTimeFormatter.ISO_OFFSET_DATE_TIME))
     writeRows(out.name("chains"), "chains", chainFields)
     writeRows(out.name("dailyRecords"), "records", recordFields)

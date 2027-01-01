@@ -8,6 +8,8 @@ import com.facebook.react.bridge.*
 import kotlinx.coroutines.*
 import java.time.LocalDate
 import data.reminders
+import data.reorder
+import data.setIcon
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicReference
 
@@ -205,6 +207,7 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
                 for (chain in snapshot.chains) pushMap(Arguments.createMap().apply {
                     putString("id", chain.id)
                     putString("name", chain.name)
+                    putString("icon", chain.icon)
                     putString("reminder", times[chain.id])
                     putMap("goal", chain.entry.goal.toMap())
                     putMap("nextGoal", chain.nextGoal?.toMap())
@@ -244,6 +247,16 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
             context.chains.schedule(id, unit, target, date)
             null
         }
+
+    @ReactMethod fun reorder(ids: ReadableArray, result: Promise) = command(result, true) {
+        context.chains.reorder(List(ids.size()) { checkNotNull(ids.getString(it)) })
+        null
+    }
+
+    @ReactMethod fun setIcon(id: String, icon: String?, result: Promise) = command(result, true) {
+        context.chains.setIcon(id, icon)
+        null
+    }
 
     @ReactMethod fun rename(id: String, name: String, result: Promise) = command(result, true) {
         context.chains.rename(id, name)

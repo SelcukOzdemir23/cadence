@@ -65,6 +65,7 @@ export function WeekOverview({chains, open}: Props) {
             onPress={() => open(chain)} style={({pressed}) => ({minHeight: 54, borderTopWidth: 1,
               borderColor: c.line, flexDirection: 'row', alignItems: 'center', gap: 8,
               paddingVertical: 8, backgroundColor: pressed ? c.subtle : 'transparent'})}>
+            {chain.icon && <Icon name={chain.icon} color={c.accent} />}
             <View style={{flex: 1, flexDirection: large ? 'column' : 'row', gap: 6}}>
               <Text style={{color: c.ink, fontSize: 18, flexGrow: 1, flexShrink: 1}}>{chain.name}</Text>
               <Text style={body}>{tracked ? completed + ' / ' + tracked + ' gün' : tr.empty}</Text>

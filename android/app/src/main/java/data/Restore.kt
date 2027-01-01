@@ -20,7 +20,7 @@ class Preview internal constructor(internal val db: Database, val exportedAt: St
     override fun close() = db.close()
 }
 
-private fun JsonReader.fields(expected: Collection<String>? = null, handle: (String) -> Unit) {
+private fun JsonReader.fields(expected: Collection<String>? = null, optionalKey: String? = null, handle: (String) -> Unit) {
     val seen = mutableSetOf<String>()
     beginObject()
     while (hasNext()) {
@@ -29,7 +29,7 @@ private fun JsonReader.fields(expected: Collection<String>? = null, handle: (Str
         handle(key)
     }
     endObject()
-    require(expected == null || seen.size == expected.size)
+    require(expected == null || expected.all { it == optionalKey || it in seen })
 }
 
 private fun JsonReader.text(): String {
@@ -49,12 +49,13 @@ private fun String.identifier() = also { require(isNotBlank() && length <= 128 &
 
 private fun JsonReader.row(columns: List<String>, nested: (() -> Unit)? = null): ContentValues {
     val values = ContentValues()
-    fields(if (nested == null) columns else columns + "quantityConfigs") { key ->
+    fields(if (nested == null) columns else columns + "quantityConfigs", if (nested != null) "icon" else null) { key ->
         when (key) {
             "quantityConfigs" -> checkNotNull(nested).invoke()
             "completed" -> values.put(key, nextBoolean())
             "id", "chainId" -> values.put(key, text().identifier())
             "name" -> values.put(key, text().also { require(it == it.trim() && it.codePointCount(0, it.length) in 1..80) })
+            "icon" -> values.put(key, optional()?.also { require(it in chainIcons) })
             "state" -> values.put(key, text().also { require(it == "active" || it == "archived") })
             "startDate", "effectiveFrom", "localDate" -> values.put(key, text().also {
                 require(it.length == 10 && LocalDate.parse(it).toString() == it)
@@ -98,10 +99,17 @@ private fun SQLiteDatabase.validate(day: LocalDate) {
 
 private fun JsonReader.readBackup(db: SQLiteDatabase): String {
     var stamp = ""
+    var version = ""
+    var positions = 0
+    var iconFields = 0
     fields(listOf("format", "schemaVersion", "exportedAt", "chains", "dailyRecords", "settings")) { key ->
         when (key) {
             "format" -> require(text() == "cadence")
-            "schemaVersion" -> if (peek() != JsonToken.NUMBER || nextString() != "1") throw UnsupportedBackup()
+            "schemaVersion" -> {
+                if (peek() != JsonToken.NUMBER) throw UnsupportedBackup()
+                version = nextString()
+                if (version != "1" && version != "2") throw UnsupportedBackup()
+            }
             "exportedAt" -> stamp = text()
             "chains" -> {
                 beginArray()
@@ -119,6 +127,8 @@ private fun JsonReader.readBackup(db: SQLiteDatabase): String {
                         endArray()
                     }
                     require(owner == null || owner == chain.getAsString("id"))
+                    if (chain.containsKey("icon")) iconFields++
+                    chain.put("position", ++positions)
                     db.insertOrThrow("chains", null, chain)
                 }
                 endArray()
@@ -132,6 +142,7 @@ private fun JsonReader.readBackup(db: SQLiteDatabase): String {
         }
     }
     require(peek() == JsonToken.END_DOCUMENT && stamp.length >= 20 && stamp[10] == 'T')
+    require(iconFields == if (version == "2") positions else 0)
     db.validate(OffsetDateTime.parse(stamp).toLocalDate())
     return stamp
 }

@@ -7,6 +7,7 @@ import {store, type Chain, type Goal, type Identity, type Snapshot} from '../src
 import {SafeAreaProvider, SafeAreaView, initialWindowMetrics} from 'react-native-safe-area-context';
 import {BottomBar, type Section} from '../src/shared/BottomBar';
 import {WeekOverview} from '../src/features/history/WeekOverview';
+import {OrderEditor} from '../src/features/chains/OrderEditor';
 import {Home} from '../src/features/chains/Home';
 import {IconButton} from '../src/shared/Icon';
 import {Backup} from '../src/features/backup/Backup';
@@ -22,7 +23,7 @@ import {Action} from '../src/shared/Action';
 import {Colors, defaults, palette, type Preferences} from '../src/shared/theme';
 import {label, tr} from '../src/shared/tr';
 
-type Page = Section | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
+type Page = Section | 'order' | 'backup' | 'create' | 'appearance' | 'rename' | 'archive' | 'options' | 'entry' | 'goal' | 'history';
 
 export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
@@ -222,7 +223,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    week: tr.lastWeek, settings: tr.settings, backup: tr.backup,
+    order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: tr.backup,
     history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -244,7 +245,7 @@ export default function App() {
         <View style={{flex: 1}} pointerEvents={home ? 'auto' : 'none'}
           importantForAccessibility={home ? 'auto' : 'no-hide-descendants'}>
           <Home data={snapshot} settings={prefs} dark={dark} busy={saving} act={act}
-            create={() => navigate('create')}
+            organize={() => navigate('order')} create={() => navigate('create')}
             reveal={!!home && reveal} revealed={revealed} />
         </View>
       )}
@@ -253,7 +254,13 @@ export default function App() {
         select(chain.id);
         navigate('history');
       }} />}
-      {!home && root !== 'week' && <ScrollView key={page + selected} style={{backgroundColor: c.surface, position: 'absolute',
+      {page === 'order' && snapshot && !error && <OrderEditor chains={snapshot.chains} close={back}
+        save={async ids => {
+          await store.reorder(ids);
+          await refresh();
+          navigate('chains');
+        }} />}
+      {!home && root !== 'week' && (page !== 'order' || error) && <ScrollView key={page + selected} style={{backgroundColor: c.surface, position: 'absolute',
         top: 0, left: 0, right: 0, bottom: 0}}
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{paddingHorizontal: width < 360 ? 16 : 24, paddingTop: 8, paddingBottom: 48,
@@ -293,7 +300,20 @@ export default function App() {
               start();
               AccessibilityInfo.announceForAccessibility('Yedek geri yüklendi.');
             }} />
-              : page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save} />
+              : page === 'appearance' ? <Appearance chain={detail} value={prefs} busy={saving} save={save}
+                  choose={async icon => {
+                    if (!detail || saving) return;
+                    setSaving(true);
+                    setSaveError(false);
+                    try {
+                      await store.setIcon(detail.id, icon);
+                      await refresh();
+                    } catch {
+                      setSaveError(true);
+                    } finally {
+                      setSaving(false);
+                    }
+                  }} />
               : page === 'history' && detail ? <Timeline chain={detail} today={snapshot.today}
                   refresh={refresh} edit={() => edit(detail, 'entry', true)} />
               : page === 'entry' && editing ? <Entry chain={editing}

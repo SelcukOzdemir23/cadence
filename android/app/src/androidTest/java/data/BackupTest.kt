@@ -88,7 +88,7 @@ class BackupTest {
             val before = repo.read()
             val json = repo.json()
             val record = json.substringAfter("\"dailyRecords\":[").substringBefore("]")
-            val bad = listOf(json.dropLast(1), json + "{}", json.replace("\"schemaVersion\":1", "\"schemaVersion\":2"),
+            val bad = listOf(json.dropLast(1), json + "{}", json.replace("\"schemaVersion\":2", "\"schemaVersion\":3"),
                 json.replace("\"target\":\"5\"", "\"target\":\"-1\""),
                 json.replace(record, "$record,$record"),
                 json.replace("\"focusChainId\":null", "\"focusChainId\":\"missing\""),
