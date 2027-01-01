@@ -61,6 +61,7 @@ class DayWidget : GlanceAppWidget() {
 }
 
 suspend fun refreshWidgets(context: Context) {
+    Reminders.refresh(context)
     runCatching {
         revisions.update { it + 1 }
         DayWidget().updateAll(context)

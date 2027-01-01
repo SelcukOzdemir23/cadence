@@ -4,6 +4,7 @@ import Svg, {Path} from 'react-native-svg';
 import {Colors} from './theme';
 
 const paths = {
+  bell: 'M4 17h16l-2-3V9a6 6 0 0 0-12 0v5l-2 3M10 20a2.3 2.3 0 0 0 4 0',
   today: "M6 5h12a3 3 0 0 1 3 3v10a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3M8 3v4m8-4v4M8 14l3 3 5-6",
   week: "M4 18v-5M9.3 18V6m5.4 12v-8M20 18V3",
   chain: 'M10 6 12 4a5.66 5.66 0 0 1 8 8l-2 2M14 18l-2 2a5.66 5.66 0 0 1-8-8l2-2M8 16l8-8',

@@ -53,7 +53,7 @@ export function Backup({restored, busy, setBusy}: Props) {
 
   function confirm() {
     Alert.alert('Mevcut veriler değiştirilsin mi?',
-      'Tüm zincirlerin, günlük kayıtların ve ayarların bu yedekle değiştirilecek. Bu işlem geri alınamaz.', [
+      'Tüm zincirlerin, günlük kayıtların ve ayarların bu yedekle değiştirilecek. Cihazdaki hatırlatmalar silinecek. Bu işlem geri alınamaz.', [
         {text: 'Vazgeç', style: 'cancel'},
         {text: 'Değiştir', onPress: () => run('restore')},
       ], {cancelable: true});

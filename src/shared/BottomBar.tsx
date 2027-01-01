@@ -16,21 +16,21 @@ type Props = {active: Section; change: (section: Section) => void};
 export function BottomBar({active, change}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
-  const stacked = width / fontScale < 365;
+  const stacked = Math.min(width, 520) / fontScale < 380;
   return (
     <View style={{paddingHorizontal: 12, paddingVertical: 8, width: '100%', maxWidth: 520, alignSelf: 'center'}}>
-      <View accessibilityRole="tablist" style={{flexDirection: 'row', backgroundColor: c.ink,
+      <View accessibilityRole="tablist" style={{flexDirection: 'row', backgroundColor: c.navigation, borderWidth: 1, borderColor: c.line,
         borderRadius: stacked ? 24 : 32, padding: 5}}>
         {sections.map(({id, icon, title}) => {
           const selected = id === active;
-          const color = selected ? c.accent : c.surface;
+          const color = selected ? c.surface : c.secondary;
           return (
             <Pressable key={id} accessibilityRole="tab" accessibilityState={{selected}}
               accessibilityLabel={title} onPress={() => change(id)}
               style={({pressed}) => ({flex: 1, minHeight: 50, flexDirection: stacked ? 'column' : 'row',
                 alignItems: 'center', justifyContent: 'center', paddingVertical: 6, gap: stacked ? 3 : 7,
                 borderRadius: stacked ? 19 : 26, opacity: pressed ? 0.72 : 1,
-                backgroundColor: selected ? c.surface : 'transparent'})}>
+                backgroundColor: selected ? c.accent : 'transparent'})}>
               <Icon name={icon} color={color} size={21} />
               <Text style={{fontSize: 14, fontWeight: selected ? '700' : '500', color,
                 textAlign: 'center', flexShrink: 1}}>{title}</Text>

@@ -64,6 +64,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
 
     fun setArchived(id: String, archived: Boolean) = transaction {
         if (archived) delete("settings", "key='focusChainId' AND value=?", arrayOf(id))
+        if (archived) delete("reminders", "chainId=?", arrayOf(id))
         val state = if (archived) "archived" else "active"
         val values = android.content.ContentValues().apply {
             put("state", state)

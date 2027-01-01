@@ -45,6 +45,12 @@ Read “Yedekle” and “Geri yükle” with the plain text disclosure first. S
 
 ## Bottom navigation
 
-Keep Bugün, Hafta and Ayarlar above the system inset. The selected tab reverses the bar surface and exposes its selected state. Stack symbols over labels when space is tight. Reserve space below scrolling content and hide the bar on nested screens. Keep creation in the Today masthead.
+Keep Bugün, Hafta and Ayarlar above the system inset. The bar uses a low-contrast surface in both themes (#EFF2EC and #21372F). Fill only the selected tab with the accent, use surface text on it and expose its selected state. Stack symbols over labels when space is tight. Reserve space below scrolling content and hide the bar on nested screens. Keep creation in the Today masthead.
 
 Hafta shows the last seven local dates. Bar heights use the same scale across days, counting completed active chains. Each chain row reports completed days out of tracked days. Large type uses dated text rows. Back from a calendar returns to the section that opened it.
+
+## Local reminders
+
+A chain's options show an optional local time. Open the Android clock first. Only ask for notification permission after time selection. Cancel preserves the previous setting. When access is blocked, give a settings route and keep removal available. Display the time in 24-hour format.
+
+Reminders run on the device. Android may batch them. A tap opens the chain without recording completion. The notification includes the name and omits amounts and notes. A completed day suppresses the alert. Archive, deletion and backup replacement remove the rule. Device alarm times are excluded from portable JSON.
