@@ -15,6 +15,7 @@ type Props = {
   busy: boolean;
   act: (chain: Chain, target: Destination) => void;
   create: () => void;
+  recover: (page: 'archive' | 'backup') => void;
   organize: () => void;
   reveal: boolean;
   revealed: () => void;
@@ -32,7 +33,7 @@ const Row = memo(function Row({chain, act, dark, accent, busy}: Pick<Props, 'dar
   );
 });
 
-export function Home({data, settings, dark, busy, act, create, organize, reveal, revealed}: Props) {
+export function Home({data, settings, dark, busy, act, create, recover, organize, reveal, revealed}: Props) {
   const c = useContext(Colors);
   const list = useRef<FlatList<Chain>>(null);
   const {width, fontScale} = useWindowDimensions();
@@ -64,7 +65,7 @@ export function Home({data, settings, dark, busy, act, create, organize, reveal,
   return (
     <View style={{flex: 1, width: '100%', maxWidth: 600, alignSelf: 'center', paddingHorizontal: tight ? 16 : 24}}>
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, marginRight: -10}}>
-        <Icon name="chain" size={25} color={c.accent} />
+        <Icon name="cadence" size={25} color={c.accent} />
         <Text style={{flex: 1, color: c.ink, fontFamily: 'serif', fontWeight: '700', fontSize: 23, letterSpacing: -0.9}}>Cadence</Text>
         {data.chains.length > 1 && <IconButton name="sort" title={tr.reorder} onPress={organize} />}
         {!empty && <IconButton name="plus" title={tr.newChain} onPress={create} />}
@@ -78,9 +79,14 @@ export function Home({data, settings, dark, busy, act, create, organize, reveal,
                 {archived ? 'Bugün neye devam edeceksin?' : 'Her gün ne yapmak istiyorsun?'}
               </Text>
               <Text style={{fontSize: 18, lineHeight: 27, color: c.secondary, marginBottom: 12}}>
-                {archived ? 'Arşivdeki zincirlerine ayarlardan ulaşabilirsin.' : 'Kitap okumak, yürümek, gitar çalmak… Her yaptığında o günü işaretle.'}
+                {archived ? 'Arşivden bir zinciri geri getir veya yeni bir tane oluştur.' : 'Kitap okumak, yürümek, gitar çalmak… Her yaptığında o günü işaretle.'}
               </Text>
-              <Action primary icon="plus" title={archived ? tr.newChain : tr.first} onPress={create} />
+              <View style={{gap: 8}}>
+                <Action primary icon="plus" title={archived ? tr.newChain : tr.first} onPress={create} />
+                <Action icon={archived ? 'archive' : 'backup'} next
+                  title={archived ? tr.archives + ' (' + data.archived.length + ')' : tr.fromBackup}
+                  onPress={() => recover(archived ? 'archive' : 'backup')} />
+              </View>
             </View>
           </ScrollView>
         </View>

@@ -2,6 +2,7 @@ export const tr = {
   statistics: 'İstatistikler', previousYear: 'Önceki yıl', nextYear: 'Sonraki yıl',
   reorder: 'Zincirleri sırala',
   settings: 'Ayarlar',
+  fromBackup: 'Yedekten geri yükle',
   backup: 'Yedekleme',
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
   unit: 'Birim', noUnit: 'Birimsiz', custom: 'Özel', invalidUnit: 'Bir birim adı yaz.',
