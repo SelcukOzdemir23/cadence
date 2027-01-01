@@ -1,4 +1,4 @@
-# Portable backup v1
+# Portable backup v2
 
 Export a consistent UTF-8 JSON snapshot using the system document picker. Explain that this
 file includes notes in plain text. The user chooses its destination.
@@ -6,7 +6,7 @@ file includes notes in plain text. The user chooses its destination.
 | Required key | Value |
 | --- | --- |
 | format | `cadence` |
-| schemaVersion | integer 1 |
+| schemaVersion | integer 2 on export, 1 or 2 on import |
 | exportedAt | ISO-8601 instant with original local offset |
 | chains | array of Chain values, each with a quantityConfigs array of QuantityConfig values |
 | dailyRecords | array of DailyRecord values |
@@ -21,3 +21,8 @@ the original UTC offset in exportedAt for this purpose.
 
 Preview replacement and offer to export current data first. Cancellation or any failure
 leaves current data intact. After confirmed atomic replacement, derive runs and refresh widgets.
+
+Preserve display order in the chains array including archived slots. In v2 every chain
+requires an icon field, either null or one of book, music, run, water, leaf, moon,
+pen and weights. Import v1 chains without an icon and keep their array order.
+Readers limited to v1 cannot open v2 files.

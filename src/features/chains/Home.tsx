@@ -15,6 +15,7 @@ type Props = {
   busy: boolean;
   act: (chain: Chain, target: Destination) => void;
   create: () => void;
+  organize: () => void;
   reveal: boolean;
   revealed: () => void;
 };
@@ -31,7 +32,7 @@ const Row = memo(function Row({chain, act, dark, accent, busy}: Pick<Props, 'dar
   );
 });
 
-export function Home({data, settings, dark, busy, act, create, reveal, revealed}: Props) {
+export function Home({data, settings, dark, busy, act, create, organize, reveal, revealed}: Props) {
   const c = useContext(Colors);
   const list = useRef<FlatList<Chain>>(null);
   const {width, fontScale} = useWindowDimensions();
@@ -65,6 +66,7 @@ export function Home({data, settings, dark, busy, act, create, reveal, revealed}
       <View style={{flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, marginRight: -10}}>
         <Icon name="chain" size={25} color={c.accent} />
         <Text style={{flex: 1, color: c.ink, fontFamily: 'serif', fontWeight: '700', fontSize: 23, letterSpacing: -0.9}}>Cadence</Text>
+        {data.chains.length > 1 && <IconButton name="sort" title={tr.reorder} onPress={organize} />}
         {!empty && <IconButton name="plus" title={tr.newChain} onPress={create} />}
       </View>
       {empty ? (

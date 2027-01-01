@@ -25,6 +25,7 @@ export function ChainRow({chain, open, mark, busy, edit, history}: Props) {
           style={({pressed}) => ({minHeight: 48, flexDirection: narrow ? 'column' : 'row',
             alignItems: narrow ? 'flex-start' : 'center', gap: 6, opacity: pressed ? 0.6 : 1})}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 4, flexGrow: 1, flexShrink: 1}}>
+            {chain.icon && <Icon name={chain.icon} color={c.accent} />}
             <Text style={{fontSize: 22, letterSpacing: -0.45, flexShrink: 1, fontWeight: '700', color: c.ink}}>
               {chain.name}
             </Text>

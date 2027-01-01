@@ -5,15 +5,15 @@ import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 
 class Database(private val context: Context, private val name: String? = "cadence.db") :
-    SQLiteOpenHelper(context, name, null, 4) {
+    SQLiteOpenHelper(context, name, null, 5) {
     override fun onConfigure(db: SQLiteDatabase) {
         db.setForeignKeyConstraintsEnabled(true)
     }
 
-    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 4)
+    override fun onCreate(db: SQLiteDatabase) = onUpgrade(db, 0, 5)
 
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {
-        require(newVersion <= 4)
+        require(newVersion <= 5)
         if (oldVersion < 1) {
             db.execSQL("""CREATE TABLE chains(
                 id TEXT PRIMARY KEY NOT NULL, name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 80),
@@ -58,6 +58,11 @@ class Database(private val context: Context, private val name: String? = "cadenc
             db.execSQL("""CREATE TABLE reminders(
                 chainId TEXT PRIMARY KEY NOT NULL REFERENCES chains(id) ON DELETE CASCADE,
                 time TEXT NOT NULL, eligibleFrom TEXT NOT NULL, lastSent TEXT)""")
+        }
+        if (oldVersion < 5 && newVersion >= 5) {
+            db.execSQL("ALTER TABLE chains ADD COLUMN position INTEGER NOT NULL DEFAULT 0")
+            db.execSQL("ALTER TABLE chains ADD COLUMN icon TEXT")
+            db.execSQL("UPDATE chains SET position=rowid")
         }
     }
 }

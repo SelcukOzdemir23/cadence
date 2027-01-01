@@ -12,7 +12,7 @@ data class Entry(val goal: Goal, val amount: String? = null, val note: String? =
 
 data class Chain(val id: String, val name: String, val start: LocalDate,
                  val current: Int, val longest: Int, val recent: Set<LocalDate>,
-                 val periods: List<Period>, val entry: Entry, val nextGoal: Goal?)
+                 val periods: List<Period>, val entry: Entry, val nextGoal: Goal?, val icon: String?)
 data class Archived(val id: String, val name: String, val total: Int, val last: String?)
 data class Snapshot(val today: LocalDate, val chains: List<Chain>, val archived: List<Archived>)
 
@@ -46,7 +46,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         val name = validatedName(input)
         val id = UUID.randomUUID().toString()
         val now = Instant.now().toString()
-        execSQL("INSERT INTO chains(id,name,createdAt,updatedAt,startDate,state) VALUES(?,?,?,?,?,'active')",
+        execSQL("INSERT INTO chains(id,name,createdAt,updatedAt,startDate,state,position) VALUES(?,?,?,?,?,'active',(SELECT COALESCE(MAX(position),0)+1 FROM chains))",
             arrayOf(id, name, now, now, today.toString()))
         if (unit != null || target != null) {
             putGoal(id, today.toString(), unit, target)
@@ -195,14 +195,14 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         execSQL("UPDATE chains SET currentQuantityConfigId=$current WHERE currentQuantityConfigId IS NOT $current",
             arrayOf(date, date))
         val chains = mutableListOf<Chain>()
-        rawQuery("SELECT id,name,startDate FROM chains WHERE state='active' ORDER BY rowid", null).use { rows ->
+        rawQuery("SELECT id,name,startDate,icon FROM chains WHERE state='active' ORDER BY position,rowid", null).use { rows ->
             while (rows.moveToNext()) {
                 val id = rows.getString(0)
                 val dates = marks(id, today)
                 val stats = runs(dates, today)
                 chains.add(Chain(id, rows.getString(1), LocalDate.parse(rows.getString(2)),
                     stats.current, stats.longest, dates.takeLast(7).toSet(), stats.periods.takeLast(3).reversed(),
-                    entry(id, today), goal(id, today.plusDays(1), exact = true)))
+                    entry(id, today), goal(id, today.plusDays(1), exact = true), rows.getString(3)))
             }
         }
         val archived = mutableListOf<Archived>()

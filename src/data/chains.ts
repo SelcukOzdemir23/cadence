@@ -8,7 +8,13 @@ export type HistoryDay = {date: string; completed: boolean; goal: Goal; amount: 
 export type History = {days: HistoryDay[]; periods: Period[]};
 export type Summary = {current: number; longest: number; periods: Period[]};
 export type Preview = {token: string; date: string; completed: boolean; before: Summary; after: Summary};
+export const symbols = {
+  book: 'Kitap', music: 'Müzik', run: 'Koşu', water: 'Su',
+  leaf: 'Yaprak', moon: 'Uyku', pen: 'Yazı', weights: 'Ağırlık',
+};
+export type SymbolName = keyof typeof symbols;
 export type Chain = {
+  icon: SymbolName | null;
   reminder: string | null;
   start: string;
   goal: Goal;
@@ -27,6 +33,8 @@ export type Archived = Identity & {total: number; last: string | null};
 export type Snapshot = {notificationsAllowed: boolean; today: string; chains: Chain[]; archived: Archived[]};
 
 export const store: {
+  reorder(ids: string[]): Promise<void>;
+  setIcon(id: string, icon: SymbolName | null): Promise<void>;
   pickTime(initial: string, dark: boolean): Promise<string | null>;
   setReminder(id: string, time: string | null): Promise<void>;
   notificationsEnabled(): Promise<boolean>;

@@ -1,4 +1,5 @@
 export const tr = {
+  reorder: 'Zincirleri sırala',
   settings: 'Ayarlar',
   backup: 'Yedekleme',
   list: 'Zincirlerim', newChain: 'Yeni zincir', first: 'İlk zincirini oluştur', name: 'Zincir adı',
