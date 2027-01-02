@@ -57,7 +57,7 @@ export const store: {
   rename(id: string, name: string): Promise<void>;
   setArchived(id: string, archived: boolean): Promise<void>;
   confirmDeletion(id: string, name: string): Promise<boolean>;
-  mark(id: string, date: string, completed: boolean): Promise<void>;
+  mark(id: string, date: string, completed: boolean): Promise<boolean>;
   loadPreferences(): Promise<Preferences>;
   completionFeedback(): void;
   savePreferences(theme: Preferences['theme'], accent: Preferences['accent'],

@@ -75,7 +75,8 @@ export function DailySummary({done, total}: {done: number; total: number}) {
   }, [done, scale]);
   if (!total) return null;
   return (
-    <View style={{flexDirection: 'row', alignItems: 'center', gap: 10, paddingBottom: 6}}>
+    <View accessible accessibilityLabel={total + ' zincirden ' + done + ' tanesi tamamlandı'}
+      style={{flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingBottom: 6}}>
       <Animated.Text style={{fontSize: 17, fontWeight: '700', color: c.accent, transform: [{scale}]}}>
         {done} / {total}
       </Animated.Text>

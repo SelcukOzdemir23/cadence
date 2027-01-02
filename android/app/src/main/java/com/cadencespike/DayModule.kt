@@ -344,7 +344,6 @@ class DayModule(private val context: ReactApplicationContext) : ReactContextBase
     @ReactMethod fun mark(id: String, date: String, completed: Boolean, result: Promise) =
         command(result, true) {
             context.chains.mark(id, date, completed)
-            null
         }
 
     private fun command(result: Promise, write: Boolean, action: () -> Any?) {

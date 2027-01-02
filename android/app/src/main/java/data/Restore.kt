@@ -177,6 +177,7 @@ fun stage(context: Context, reader: Reader): Preview {
 }
 
 fun ChainRepository.replace(preview: Preview) = transaction {
+    clearSummaries()
     execSQL("PRAGMA defer_foreign_keys=ON")
     delete("chains", null, null)
     delete("settings", null, null)

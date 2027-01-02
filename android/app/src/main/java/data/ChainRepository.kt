@@ -17,6 +17,25 @@ data class Archived(val id: String, val name: String, val total: Int, val last: 
 data class Snapshot(val today: LocalDate, val chains: List<Chain>, val archived: List<Archived>)
 
 class ChainRepository(private val helper: Database, private val clock: () -> LocalDate = { LocalDate.now() }) {
+    // The app shares one repository. Access only inside serialized SQLite write transactions.
+    private data class Summary(val current: Int, val longest: Int, val recent: Set<LocalDate>, val periods: List<Period>)
+    private val summaries = mutableMapOf<String, Summary>()
+    private var summaryDay: LocalDate? = null
+
+    internal fun clearSummaries() = summaries.clear()
+
+    private fun SQLiteDatabase.summary(id: String, today: LocalDate): Summary {
+        if (summaryDay != today) {
+            clearSummaries()
+            summaryDay = today
+        }
+        return summaries.getOrPut(id) {
+            val dates = marks(id, today)
+            val stats = runs(dates, today)
+            Summary(stats.current, stats.longest, dates.takeLast(7).toSet(), stats.periods.takeLast(3).reversed())
+        }
+    }
+
     internal fun <T> transaction(block: SQLiteDatabase.(LocalDate) -> T): T {
         val db = helper.writableDatabase
         db.beginTransaction()
@@ -63,6 +82,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun setArchived(id: String, archived: Boolean) = transaction {
+        summaries.remove(id)
         if (archived) delete("settings", "key='focusChainId' AND value=?", arrayOf(id))
         if (archived) delete("reminders", "chainId=?", arrayOf(id))
         val state = if (archived) "archived" else "active"
@@ -74,6 +94,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun deleteConfirmed(id: String, name: String) = transaction {
+        summaries.remove(id)
         delete("settings", "(key='focusChainId' AND value=?) OR key IN (?,?,?)",
             arrayOf(id, "accent:$id", "favorite:$id", "category:$id"))
         check(delete("chains", "id=? AND name=?", arrayOf(id, name)) == 1)
@@ -104,9 +125,8 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         execSQL("UPDATE chains SET updatedAt=? WHERE id=?", arrayOf(Instant.now().toString(), id))
     }
 
-    private fun SQLiteDatabase.goal(id: String, date: LocalDate, exact: Boolean = false): Goal? {
-        val comparator = if (exact) "=" else "<="
-        return rawQuery("""SELECT unitLabel,target FROM quantities WHERE chainId=? AND effectiveFrom$comparator?
+    private fun SQLiteDatabase.goal(id: String, date: LocalDate): Goal? {
+        return rawQuery("""SELECT unitLabel,target FROM quantities WHERE chainId=? AND effectiveFrom<=?
             ORDER BY effectiveFrom DESC LIMIT 1""", arrayOf(id, date.toString())).use {
             if (it.moveToFirst()) Goal(it.getString(0), it.getString(1)) else null
         }
@@ -139,12 +159,18 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     }
 
     fun mark(id: String, date: String, completed: Boolean) = transaction { today ->
-        if (date != today.toString() || !active(id, date)) return@transaction
+        if (date != today.toString() || !active(id, date)) return@transaction false
         val now = Instant.now().toString()
         if (completed) ensureRecord(id, date, now)
         val value = if (completed) 1 else 0
-        execSQL("UPDATE records SET completed=?, updatedAt=? WHERE chainId=? AND localDate=? AND completed<>?",
-            arrayOf<Any>(value, now, id, date, value))
+        val row = android.content.ContentValues().apply {
+            put("completed", value)
+            put("updatedAt", now)
+        }
+        val changed = update("records", row, "chainId=? AND localDate=? AND completed<>?",
+            arrayOf(id, date, value.toString())) == 1
+        if (changed) summaries.remove(id)
+        changed
     }
 
     private fun SQLiteDatabase.marks(id: String, today: LocalDate): List<LocalDate> {
@@ -184,6 +210,7 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
     fun confirm(change: Correction) = transaction { today ->
         val (id, date) = change
         check(project(id, date, today) == change)
+        summaries.remove(id)
         val now = Instant.now().toString()
         ensureRecord(id, date.toString(), now)
         execSQL("UPDATE records SET completed=?, updatedAt=? WHERE chainId=? AND localDate=?",
@@ -196,14 +223,24 @@ class ChainRepository(private val helper: Database, private val clock: () -> Loc
         execSQL("UPDATE chains SET currentQuantityConfigId=$current WHERE currentQuantityConfigId IS NOT $current",
             arrayOf(date, date))
         val chains = mutableListOf<Chain>()
-        rawQuery("SELECT id,name,startDate,icon FROM chains WHERE state='active' ORDER BY position,rowid", null).use { rows ->
+        // A record with null snapshot fields must not inherit a later goal.
+        rawQuery("""SELECT c.id,c.name,c.startDate,c.icon,
+                CASE WHEN r.id IS NULL THEN q.unitLabel ELSE r.unitLabelSnapshot END,
+                CASE WHEN r.id IS NULL THEN q.target ELSE r.targetSnapshot END,
+                r.amount,r.note,n.id,n.unitLabel,n.target
+            FROM chains c
+            LEFT JOIN records r ON r.chainId=c.id AND r.localDate=?
+            LEFT JOIN quantities q ON q.id=c.currentQuantityConfigId
+            LEFT JOIN quantities n ON n.chainId=c.id AND n.effectiveFrom=?
+            WHERE c.state='active' ORDER BY c.position,c.rowid""",
+            arrayOf(date, today.plusDays(1).toString())).use { rows ->
             while (rows.moveToNext()) {
                 val id = rows.getString(0)
-                val dates = marks(id, today)
-                val stats = runs(dates, today)
+                val stats = summary(id, today)
+                val entry = Entry(Goal(rows.getString(4), rows.getString(5)), rows.getString(6), rows.getString(7))
+                val next = if (rows.isNull(8)) null else Goal(rows.getString(9), rows.getString(10))
                 chains.add(Chain(id, rows.getString(1), LocalDate.parse(rows.getString(2)),
-                    stats.current, stats.longest, dates.takeLast(7).toSet(), stats.periods.takeLast(3).reversed(),
-                    entry(id, today), goal(id, today.plusDays(1), exact = true), rows.getString(3)))
+                    stats.current, stats.longest, stats.recent, stats.periods, entry, next, rows.getString(3)))
             }
         }
         val archived = mutableListOf<Archived>()
