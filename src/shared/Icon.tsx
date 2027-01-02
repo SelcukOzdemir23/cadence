@@ -4,6 +4,7 @@ import Svg, {Path} from 'react-native-svg';
 import {Colors} from './theme';
 
 const paths = {
+  cadence: 'M17 5A8.5 8.5 0 1 0 19.5 16M9 11.5L13 15.5L21 7.5',
   sort: 'M5 20V4L2 7m3-3 3 3M13 6h9m-9 6h6m-6 6h3',
   grip: 'M5 9h14M5 15h14',
   up: 'M12 20V4m-7 7 7-7 7 7',
@@ -45,7 +46,7 @@ export function Icon({name, size = 22, color}: {name: Glyph; size?: number; colo
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" accessible={false}>
       <Path d={paths[name]} fill="none" stroke={color ?? c.ink}
-        strokeWidth={name === 'more' ? 3.8 : name === 'chain' ? 3 : 1.9}
+        strokeWidth={name === 'more' ? 3.8 : name === 'cadence' ? 3.2 : name === 'chain' ? 3 : 1.9}
         strokeLinecap="round" strokeLinejoin="round" />
     </Svg>
   );

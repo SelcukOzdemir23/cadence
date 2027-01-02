@@ -1,0 +1,1 @@
+- [x] Independent launcher and empty state checks

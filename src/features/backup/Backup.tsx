@@ -19,9 +19,9 @@ const failures: Record<string, string> = {
   RESTORE: 'Yedek yüklenemedi. Mevcut kayıtların korundu.',
 };
 
-type Props = {restored: () => void; busy: boolean; setBusy: (value: boolean) => void};
+type Props = {restoreOnly: boolean; restored: () => void; busy: boolean; setBusy: (value: boolean) => void};
 
-export function Backup({restored, busy, setBusy}: Props) {
+export function Backup({restoreOnly, restored, busy, setBusy}: Props) {
   const c = useContext(Colors);
   const [preview, show] = useState<Preview | null>(null);
   const [message, report] = useState('');
@@ -63,11 +63,11 @@ export function Backup({restored, busy, setBusy}: Props) {
     {preview && <>
       <Text accessibilityRole="header" style={title}>{interval(preview.date, preview.date)}</Text>
       <Text style={{...title, color: c.accent}}>{preview.chains} zincir · {preview.records} günlük kayıt</Text>
-      <Text style={body}>Yüklediğinde mevcut verilerin silinir ve yerini bu yedek alır. Önce bir kopya kaydedebilirsin.</Text>
+      <Text style={body}>Yüklediğinde mevcut verilerin silinir ve yerini bu yedek alır. {!restoreOnly && 'Önce bir kopya kaydedebilirsin.'}</Text>
     </>}
     <Text style={body}>JSON dosyası, arşiv dahil tüm zincirlerini, kayıtlarını ve ayarlarını içerir. Notların şifresiz saklanır. Güvendiğin bir konum seç.</Text>
-    <Action primary={!preview} disabled={busy} title={preview ? 'Önce mevcut verileri yedekle' : 'Yedeği kaydet'}
-      onPress={() => run('export')} />
+    {!restoreOnly && <Action primary={!preview} disabled={busy} title={preview ? 'Önce mevcut verileri yedekle' : 'Yedeği kaydet'}
+      onPress={() => run('export')} />}
     <View style={{borderTopWidth: 1, borderColor: c.line, paddingTop: 16, gap: 12}}>
       {preview ? <>
         <Action primary disabled={busy} title="Yedeği geri yükle" onPress={confirm} />
@@ -77,9 +77,9 @@ export function Backup({restored, busy, setBusy}: Props) {
           report('');
         }} />
       </> : <>
-        <Text accessibilityRole="header" style={title}>Geri yükle</Text>
+        {!restoreOnly && <Text accessibilityRole="header" style={title}>Geri yükle</Text>}
         <Text style={body}>Dosyayı seçtikten sonra içeriğini kontrol edip onayını isteyeceğiz.</Text>
-        <Action disabled={busy} title="Yedek seç" onPress={() => run('open')} />
+        <Action primary={restoreOnly} disabled={busy} title="Yedek seç" onPress={() => run('open')} />
       </>}
     </View>
     {(busy || message !== '') && <Text accessibilityLiveRegion="polite" style={{...body, color: c.ink}}>

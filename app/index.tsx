@@ -30,6 +30,11 @@ export default function App() {
   const [prefs, setPrefs] = useState<Preferences>();
   const [selected, select] = useState<string | null>(null);
   const [page, navigate] = useState<Page>('chains');
+  const recoveryOrigin = useRef<'chains' | 'settings'>('settings');
+  function openRecovery(target: 'archive' | 'backup') {
+    recoveryOrigin.current = page === 'settings' ? 'settings' : 'chains';
+    navigate(target);
+  }
   const historyOrigin = useRef<'chains' | 'week' | 'detail'>('detail');
   const entryFromHistory = useRef(false);
   const [editing, setEditing] = useState<Chain>();
@@ -145,7 +150,8 @@ export default function App() {
       navigate(historyOrigin.current);
     } else if (page === 'entry' && entryFromHistory.current) navigate('history');
     else if (page === 'rename' || page === 'goal' || (page === 'appearance' && detail)) navigate('options');
-    else if (page === 'backup' || page === 'archive' || page === 'appearance') navigate('settings');
+    else if (page === 'backup' || page === 'archive') navigate(recoveryOrigin.current);
+    else if (page === 'appearance') navigate('settings');
     else if (page !== 'chains') navigate('chains');
     else if (selected) select(null);
     else return false;
@@ -224,7 +230,7 @@ export default function App() {
   const hasArchive = Boolean(snapshot?.archived.length);
   const createTitle = empty && !hasArchive ? tr.first : tr.newChain;
   const heading = {
-    order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: tr.backup,
+    order: tr.reorder, week: tr.lastWeek, settings: tr.settings, backup: recoveryOrigin.current === 'chains' ? tr.fromBackup : tr.backup,
     statistics: detail?.name ?? tr.statistics, history: detail?.name ?? tr.timeline, entry: editing?.name ?? tr.editEntry, goal: tr.adjust,
     appearance: tr.appearance, create: createTitle, rename: tr.rename,
     archive: tr.archives, chains: detail?.name ?? tr.list, options: detail?.name ?? tr.options,
@@ -245,7 +251,7 @@ export default function App() {
       {prefs && snapshot && (
         <View style={{flex: 1}} pointerEvents={home ? 'auto' : 'none'}
           importantForAccessibility={home ? 'auto' : 'no-hide-descendants'}>
-          <Home data={snapshot} settings={prefs} dark={dark} busy={saving} act={act}
+          <Home recover={openRecovery} data={snapshot} settings={prefs} dark={dark} busy={saving} act={act}
             organize={() => navigate('order')} create={() => navigate('create')}
             reveal={!!home && reveal} revealed={revealed} />
         </View>
@@ -288,13 +294,13 @@ export default function App() {
             {page === 'settings' ? (
               <>
                 <Action icon="appearance" next title={tr.appearance} onPress={() => navigate('appearance')} />
-                <Action icon="backup" next title={tr.backup} onPress={() => navigate('backup')} />
+                <Action icon="backup" next title={tr.backup} onPress={() => openRecovery('backup')} />
                 {hasArchive && <Action icon="archive" next title={tr.archives + ' (' + snapshot.archived.length + ')'}
-                  onPress={() => navigate('archive')} />}
+                  onPress={() => openRecovery('archive')} />}
                 {pinned && <Action icon="pin" disabled={saving} title={tr.reset}
                   onPress={() => save({...prefs, focusChainId: null})} />}
               </>
-            ) : page === 'backup' ? <Backup busy={saving} setBusy={setSaving} restored={() => {
+            ) : page === 'backup' ? <Backup restoreOnly={recoveryOrigin.current === 'chains'} busy={saving} setBusy={setSaving} restored={() => {
               setSnapshot(undefined);
               setPrefs(undefined);
               select(null);
