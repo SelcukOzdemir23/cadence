@@ -48,10 +48,10 @@ cd cadence
 npm ci
 npm run typecheck
 cd android
-./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
+./gradlew -PreactNativeArchitectures=arm64-v8a :app:assemblePreview
 ```
 
-Derlenen dosya `android/app/build/outputs/apk/release/app-release.apk`. Bu görev şu an **debug sertifikalı** `dev.cadence.preview` paketini üretir. Farklı imzalı bir kurulumun üzerine yüklenemez. Mevcut uygulamayı kaldırmadan önce yedek al.
+Derlenen dosya `android/app/build/outputs/apk/preview/app-preview.apk`. Bu görev şu an **debug sertifikalı** `dev.cadence.preview` paketini üretir. Farklı imzalı bir kurulumun üzerine yüklenemez. Mevcut uygulamayı kaldırmadan önce yedek al.
 
 x86_64 emülatörde test için [doğrulama adımlarına](docs/validation.md) bak.
 
