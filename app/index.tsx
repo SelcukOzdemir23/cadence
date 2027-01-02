@@ -165,7 +165,12 @@ export default function App() {
     const day = chain.days[chain.days.length - 1];
     setSaving(true);
     try {
-      await store.mark(chain.id, day.date, !day.completed);
+      const changed = await store.mark(chain.id, day.date, !day.completed);
+      if (!changed) {
+        await refresh();
+        AccessibilityInfo.announceForAccessibility('Liste yenilendi. İşaret değişmedi.');
+        return;
+      }
       if (!day.completed && haptic) store.completionFeedback();
       AccessibilityInfo.announceForAccessibility(chain.name + ', ' + (day.completed ? tr.open : tr.done));
       await refresh();

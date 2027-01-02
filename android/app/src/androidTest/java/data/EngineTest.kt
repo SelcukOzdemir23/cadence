@@ -10,6 +10,31 @@ class EngineTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val start = LocalDate.parse("2024-02-28")
 
+    @Test fun summariesFollowEditsRestoreAndClockChanges() {
+        Database(context, null).use { db ->
+            var today = start
+            val repo = ChainRepository(db) { today }
+            val id = repo.create("Oku")
+            fun current() = repo.read().chains.single().current
+            assertEquals(0, current())
+            assertTrue(repo.mark(id, start.toString(), true))
+            assertFalse(repo.mark(id, start.toString(), true))
+            assertEquals(1, current())
+            val copy = java.io.StringWriter().also { repo.export(it) }.toString()
+            today = start.plusDays(1)
+            assertFalse(repo.mark(id, start.toString(), false))
+            assertEquals(1, current())
+            repo.confirm(repo.preview(id, start))
+            assertEquals(0, current())
+            stage(context, copy.reader()).use { repo.replace(it) }
+            assertEquals(1, current())
+            today = start.plusDays(2)
+            assertEquals(0, current())
+            today = start
+            assertEquals(1, current())
+        }
+    }
+
     @Test fun widgetReplayAndStaleActions() {
         Database(context, null).use { db ->
             val repo = ChainRepository(db) { start }

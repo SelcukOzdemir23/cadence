@@ -1,0 +1,1 @@
+- [x] Named scenarios with measurable outcomes

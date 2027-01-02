@@ -56,11 +56,11 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
     !current || organization['category:' + item.id] === current).sort((a, b) =>
       Number(!!organization['favorite:' + b.id]) - Number(!!organization['favorite:' + a.id])),
     [current, data.chains, organization]);
-  const tracked = visible.filter(item => item.days[6].tracked).length;
+  const tracked = useMemo(() => visible.filter(item => item.days[6].tracked).length, [visible]);
   const pending = useMemo(() => visible.filter(chain =>
     chain.days[6].tracked && !chain.days[6].completed), [visible]);
   const undo = remaining && last?.date === data.today &&
-    data.chains.find(chain => chain.id === last.id && chain.days[6].completed);
+    visible.find(chain => chain.id === last.id && chain.days[6].completed);
   const handle = useCallback<Props['act']>((chain, target) => {
     if (remaining && target === 'mark') remember({id: chain.id, date: chain.days[6].date});
     act(chain, target);
@@ -124,7 +124,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
                 {groups.length > 0 && (
                   <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 20}}>
                     {['', ...groups].map(group => (
-                      <Pressable key={group} accessibilityRole="button" accessibilityState={{selected: group === current}}
+                      <Pressable key={group} accessibilityRole="button" accessibilityLabel={group ? 'Kategori, ' + group : 'Tüm kategoriler'} accessibilityState={{selected: group === current}}
                         onPress={() => {choose(group); switchView(remaining);}}
                         style={{flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 48, minWidth: 48, justifyContent: 'center'}}>
                         {group === current && <Icon name="check" size={15} color={c.accent} />}
@@ -139,7 +139,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
                     const selected = remaining === value;
                     return (
                       <Pressable key={String(value)} onPress={() => switchView(value)} accessibilityRole="tab"
-                        accessibilityState={{selected}} style={{minHeight: 48, justifyContent: 'center', maxWidth: '100%',
+                        accessibilityState={{selected}} style={{minHeight: 48, minWidth: 48, justifyContent: 'center', maxWidth: '100%',
                           borderBottomWidth: 3, borderColor: selected ? c.accent : 'transparent'}}>
                         <Text style={{color: selected ? c.accent : c.secondary, fontSize: 16, fontWeight: selected ? '700' : '400'}}>
                           {value ? 'Kalanlar  ' + pending.length : 'Tümü  ' + visible.length}
@@ -151,7 +151,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
               </View>
             }
             ListEmptyComponent={<Text accessibilityLiveRegion="polite" style={{paddingVertical: 24, fontSize: 18,
-              color: c.secondary}}>Bugün için bekleyen zincir yok.</Text>}
+              color: c.secondary}}>{current ? current + ' kategorisinde bekleyen zincir yok.' : 'Bugün için bekleyen zincir yok.'}</Text>}
           />
           {undo && <View style={{borderTopWidth: 1, borderColor: c.line, paddingVertical: 6}}>
             <Text numberOfLines={1} accessibilityLiveRegion="polite" style={{color: c.ink, fontSize: 16}}>
