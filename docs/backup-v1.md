@@ -1,4 +1,5 @@
 # Cadence portable backup v1
+Historical format reference. For current exports see the [portable backup contract](../specs/002-product-manifesto/contracts/backup.md).
 
 [Manifesto T004](../specs/002-product-manifesto/tasks.md) · [Schema](backup/schema.json) · [Synthetic baseline](backup/v1.json) · [Verification](../specs/005-backup-schema/quickstart.md)
 
