@@ -19,11 +19,25 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode 2
+        versionName "1.0.0"
     }
-    // Evaluation APK only. Never publish with a debug certificate.
-    buildTypes { release { signingConfig signingConfigs.debug } }
+    buildTypes {
+        preview {
+            initWith release
+            matchingFallbacks = ['release']
+            signingConfig signingConfigs.debug
+            versionNameSuffix "-preview"
+        }
+    }
+}
+
+// Only preview/debug may use the existing installation ID and debug key.
+// Release APKs leave Gradle unsigned. Sign externally after inspecting the artifact.
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        variant.applicationId.set("io.github.selcukozdemir23.cadence")
+    }
 }
 
 dependencies {

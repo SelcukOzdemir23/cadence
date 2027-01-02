@@ -1,0 +1,1 @@
+- [x] Preview compatibility and distribution criteria separated

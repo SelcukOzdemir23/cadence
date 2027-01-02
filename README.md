@@ -2,7 +2,13 @@
 
 Her gün bir alışkanlığını işaretle. Araya bir boşluk girerse önceki serini gör ve bugünden devam et.
 
-Cadence, Android için Türkçe ve çevrimdışı çalışan bir alışkanlık takip uygulaması. Hesap açmadan kullanabilirsin. **Şu an önizleme aşamasında.**
+Cadence, Android için Türkçe ve çevrimdışı çalışan bir alışkanlık takip uygulaması. Hesap açmadan kullanabilirsin.
+
+**[Cadence 1.0.0 APK indir](https://github.com/SelcukOzdemir23/cadence/releases/download/v1.0.0/Cadence-1.0.0.apk)** · [Sürüm notları ve SHA-256](https://github.com/SelcukOzdemir23/cadence/releases/tag/v1.0.0)
+
+Android 7.0 ve üstü · ARM64 ve x86_64 · [MIT lisansı](LICENSE)
+
+**Önizlemeden geçiyorsan** önce eski uygulamada JSON yedeği al. Yeni Cadence ayrı kurulur. [Aktarım adımlarını](CHANGELOG.md) tamamlayıp kayıtlarını doğrulayana kadar önizlemeyi silme.
 
 | Bugün | Hafta | Geçmiş |
 |:---:|:---:|:---:|
@@ -48,10 +54,10 @@ cd cadence
 npm ci
 npm run typecheck
 cd android
-./gradlew -PreactNativeArchitectures=arm64-v8a :app:assembleRelease
+./gradlew -PreactNativeArchitectures=arm64-v8a :app:assemblePreview
 ```
 
-Derlenen dosya `android/app/build/outputs/apk/release/app-release.apk`. Bu görev şu an **debug sertifikalı** `dev.cadence.preview` paketini üretir. Farklı imzalı bir kurulumun üzerine yüklenemez. Mevcut uygulamayı kaldırmadan önce yedek al.
+Derlenen dosya `android/app/build/outputs/apk/preview/app-preview.apk`. Bu görev şu an **debug sertifikalı** `dev.cadence.preview` paketini üretir. Farklı imzalı bir kurulumun üzerine yüklenemez. Mevcut uygulamayı kaldırmadan önce yedek al.
 
 x86_64 emülatörde test için [doğrulama adımlarına](docs/validation.md) bak.
 
