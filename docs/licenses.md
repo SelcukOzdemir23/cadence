@@ -33,7 +33,7 @@ The direct additions react-native-safe-area-context 5.11.1 and react-native-svg 
 
 ## 022 · Preview inventory and permissions
 
-[Dependency declarations](dependencies.csv) for adbdf4f include 110 selected Gradle releaseRuntimeClasspath Maven components plus 514 unique npm package/version pairs from 542 non-root lockfile entries. Local React Native modules are represented by npm entries. Values come from installed Maven POM license names and package-lock.json. ListenableFuture 1.0 inherits Apache-2.0 from guava-parent 26.0-android. Keep the original broad BSD declaration for bolts-tasks pending notice review.
+[Dependency declarations](dependencies.csv) for adbdf4f include 110 selected Gradle releaseRuntimeClasspath Maven components plus 514 unique npm package/version pairs from 542 non-root lockfile entries. Local React Native modules are represented by npm entries. Values come from installed Maven POM license names and package-lock.json. ListenableFuture 1.0 inherits Apache-2.0 from guava-parent 26.0-android. The [Bolts 1.4.0 BSD text](https://github.com/BoltsFramework/Bolts-Android/blob/1.4.0/LICENSE) is included in the APK.
 
 To repeat the review, run `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` in android. Use resolved versions, including substitutions. Compare with the CSV and check licenses in the matching POMs, including parents. Review lockfile changes separately. The CSV includes tooling and does not substitute for bundled notices.
 
@@ -45,4 +45,8 @@ The ARM64 preview uses Android Debug signing. The merged permission list from aa
 | WAKE_LOCK, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE | androidx.work work-runtime 2.7.1 merged manifest |
 | dev.cadence.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | Package-local receiver protection |
 
-No INTERNET permission was present. No analytics, advertising or tracking integration surfaced in the app source and dependency review. Recheck the final production artifact and review retained WorkManager permissions before distribution. There is no project-wide license file yet.
+No INTERNET permission was present. No analytics, advertising or tracking integration surfaced in the app source and dependency review. Recheck the final production artifact and review retained WorkManager permissions before distribution. The project now uses the [MIT license](../LICENSE).
+
+## V1 distribution
+
+[Bundled notices](../android/app/src/main/assets/THIRD_PARTY_NOTICES.txt) cover the JS bundle dependencies identified from Metro sources, the template and native libraries. The final signed APK uses the same permission set as the preview with the package-local receiver permission under io.github.selcukozdemir23.cadence.

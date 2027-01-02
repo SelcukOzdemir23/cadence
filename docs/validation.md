@@ -41,3 +41,15 @@ adb shell am instrument -w -e demo true -e class data.DesignDemo#seed \
 [Repository measurements](../specs/021-quality-pass/quickstart.md) cover 100 chains and ten years. The 30 warm mark-and-read trials had a 16.65 ms p95. This excludes rendering, the bridge and the launcher.
 
 On a recorded mid-range device, note OS, launcher, display settings, build and dataset. With 100 active chains and ten years of records, collect 30 warm trials per interaction. Measure from tap until the updated widget is visible and separately until history is usable. Sort each set and report observation 29. Targets are at most 2 seconds and 1 second respectively. Both remain open. Also verify reminder denial, reboot, date changes, vibration and motion preferences.
+
+## Signed V1 · 2027-01-02
+
+Built one APK for arm64-v8a and x86_64, version 1.0.0 (2), ID io.github.selcukozdemir23.cadence. Verified the release certificate against the keystore, checked alignment and bundled JS and notices. No INTERNET permission. APK SHA-256
+
+```
+80c903e63f38c69c7d97923e4cbd92baf3cd7cf41d0d9d87103d29edb6ecd8d1
+```
+
+Reran all 19 instrumentation tests against the companion preview. Installed the signed APK on a fresh API 34 emulator alongside the preview. Disabled Wi-Fi and mobile data. Created Kitap, completed today and reinstalled the signed APK in place. The count remained one. Bound the production widget on Pixel Launcher, opened the matching detail, undid completion in the app, observed zero on the widget, completed from the widget and verified one in both places.
+
+This was a same-version reinstall. No previous production version exists. Physical device, TalkBack and end-to-end latency measurements remain open.

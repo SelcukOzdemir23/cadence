@@ -1,6 +1,6 @@
 # Cadence
 
-## 1.0.0 · Yayın adayı
+## 1.0.0 · 2 Ocak 2027
 
 - Günlük zincirler, isteğe bağlı miktar ve hedefler, notlar, kategoriler ve favoriler.
 - Bugün ve Hafta görünümleri, geçmiş düzeltme önizlemesi, aylık ve yıllık istatistikler.

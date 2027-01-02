@@ -36,12 +36,7 @@ android {
 // Release APKs leave Gradle unsigned. Sign externally after inspecting the artifact.
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
-        variant.applicationId.set(providers.gradleProperty("cadenceReleaseId").map { id ->
-            if (id == "dev.cadence.preview" || !(id ==~ /[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+/)) {
-                throw new GradleException("Set cadenceReleaseId to a distinct Android application ID")
-            }
-            id
-        })
+        variant.applicationId.set("io.github.selcukozdemir23.cadence")
     }
 }
 
