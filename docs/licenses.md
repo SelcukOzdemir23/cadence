@@ -30,3 +30,19 @@ Android core library desugaring 2.1.5 supplies java.time on API 24–25 (OpenJDK
 
 ## 013 · Android UI
 The direct additions react-native-safe-area-context 5.11.1 and react-native-svg 15.16.2 are MIT licensed. The twelve additional transitive packages in package-lock.json declare BSD-2-Clause, BSD-3-Clause, MIT, ISC or CC0-1.0. Icons and the chain strip use original local paths. No runtime font or icon service is used.
+
+## 022 · Preview inventory and permissions
+
+[Dependency declarations](dependencies.csv) for adbdf4f include 110 selected Gradle releaseRuntimeClasspath Maven components plus 514 unique npm package/version pairs from 542 non-root lockfile entries. Local React Native modules are represented by npm entries. Values come from installed Maven POM license names and package-lock.json. ListenableFuture 1.0 inherits Apache-2.0 from guava-parent 26.0-android. Keep the original broad BSD declaration for bolts-tasks pending notice review.
+
+To repeat the review, run `./gradlew :app:dependencies --configuration releaseRuntimeClasspath` in android. Use resolved versions, including substitutions. Compare with the CSV and check licenses in the matching POMs, including parents. Review lockfile changes separately. The CSV includes tooling and does not substitute for bundled notices.
+
+The ARM64 preview uses Android Debug signing. The merged permission list from aapt on 2027-01-02 contains the following entries.
+
+| Permission | Origin |
+| --- | --- |
+| POST_NOTIFICATIONS, RECEIVE_BOOT_COMPLETED | Cadence reminders and reboot handling |
+| WAKE_LOCK, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE | androidx.work work-runtime 2.7.1 merged manifest |
+| dev.cadence.preview.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION | Package-local receiver protection |
+
+No INTERNET permission was present. No analytics, advertising or tracking integration surfaced in the app source and dependency review. Recheck the final production artifact and review retained WorkManager permissions before distribution. There is no project-wide license file yet.

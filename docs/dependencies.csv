@@ -1,0 +1,625 @@
+Source,Module,Version,Declared license
+Gradle,androidx.activity:activity,1.7.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.annotation:annotation,1.8.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.annotation:annotation-experimental,1.4.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.annotation:annotation-jvm,1.8.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.appcompat:appcompat,1.7.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.appcompat:appcompat-resources,1.7.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.arch.core:core-common,2.2.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.arch.core:core-runtime,2.2.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.autofill:autofill,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.collection:collection,1.4.4,"The Apache Software License, Version 2.0"
+Gradle,androidx.collection:collection-jvm,1.4.4,"The Apache Software License, Version 2.0"
+Gradle,androidx.collection:collection-ktx,1.4.4,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.runtime:runtime,1.7.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.runtime:runtime-android,1.7.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-geometry,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-geometry-android,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-graphics,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-graphics-android,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-unit,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-unit-android,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-util,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.compose.ui:ui-util-android,1.6.8,"The Apache Software License, Version 2.0"
+Gradle,androidx.concurrent:concurrent-futures,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.concurrent:concurrent-futures-ktx,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.core:core,1.13.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.core:core-ktx,1.13.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.core:core-remoteviews,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.cursoradapter:cursoradapter,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.customview:customview,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.datastore:datastore,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.datastore:datastore-core,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.datastore:datastore-preferences,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.datastore:datastore-preferences-core,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.drawerlayout:drawerlayout,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.emoji2:emoji2,1.3.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.emoji2:emoji2-views-helper,1.3.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.fragment:fragment,1.5.4,"The Apache Software License, Version 2.0"
+Gradle,androidx.glance:glance,1.2.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.glance:glance-appwidget,1.2.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.glance:glance-appwidget-external-protobuf,1.2.0,BSD-3-Clause
+Gradle,androidx.glance:glance-appwidget-proto,1.2.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.interpolator:interpolator,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-common,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-livedata,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-livedata-core,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-process,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-runtime,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-service,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-viewmodel,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.lifecycle:lifecycle-viewmodel-savedstate,2.6.2,"The Apache Software License, Version 2.0"
+Gradle,androidx.loader:loader,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.profileinstaller:profileinstaller,1.3.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.resourceinspection:resourceinspection-annotation,1.0.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.room:room-common,2.2.5,"The Apache Software License, Version 2.0"
+Gradle,androidx.room:room-runtime,2.2.5,"The Apache Software License, Version 2.0"
+Gradle,androidx.savedstate:savedstate,1.2.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.sqlite:sqlite,2.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.sqlite:sqlite-framework,2.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.startup:startup-runtime,1.1.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.swiperefreshlayout:swiperefreshlayout,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.tracing:tracing,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.vectordrawable:vectordrawable,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.vectordrawable:vectordrawable-animated,1.1.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.versionedparcelable:versionedparcelable,1.1.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.viewpager:viewpager,1.0.0,"The Apache Software License, Version 2.0"
+Gradle,androidx.work:work-runtime,2.7.1,"The Apache Software License, Version 2.0"
+Gradle,androidx.work:work-runtime-ktx,2.7.1,"The Apache Software License, Version 2.0"
+Gradle,com.facebook.fbjni:fbjni,0.7.0,APACHE-2
+Gradle,com.facebook.fresco:drawee,3.6.0,MIT
+Gradle,com.facebook.fresco:fbcore,3.6.0,MIT
+Gradle,com.facebook.fresco:fresco,3.6.0,MIT
+Gradle,com.facebook.fresco:imagepipeline,3.6.0,MIT
+Gradle,com.facebook.fresco:imagepipeline-base,3.6.0,MIT
+Gradle,com.facebook.fresco:imagepipeline-native,3.6.0,MIT
+Gradle,com.facebook.fresco:imagepipeline-okhttp3,3.6.0,MIT
+Gradle,com.facebook.fresco:memory-type-ashmem,3.6.0,MIT
+Gradle,com.facebook.fresco:memory-type-java,3.6.0,MIT
+Gradle,com.facebook.fresco:memory-type-native,3.6.0,MIT
+Gradle,com.facebook.fresco:middleware,3.6.0,MIT
+Gradle,com.facebook.fresco:nativeimagefilters,3.6.0,MIT
+Gradle,com.facebook.fresco:nativeimagetranscoder,3.6.0,MIT
+Gradle,com.facebook.fresco:soloader,3.6.0,MIT
+Gradle,com.facebook.fresco:ui-common,3.6.0,MIT
+Gradle,com.facebook.fresco:ui-core,3.6.0,MIT
+Gradle,com.facebook.fresco:urimod,3.6.0,MIT
+Gradle,com.facebook.fresco:vito-source,3.6.0,MIT
+Gradle,com.facebook.hermes:hermes-android,250829098.0.10,MIT License
+Gradle,com.facebook.infer.annotation:infer-annotation,0.18.0,MIT license
+Gradle,com.facebook.react:react-android,0.85.3,MIT License
+Gradle,com.facebook.soloader:annotation,0.12.1,Apache-2
+Gradle,com.facebook.soloader:nativeloader,0.12.1,Apache-2
+Gradle,com.facebook.soloader:soloader,0.12.1,Apache-2
+Gradle,com.facebook.yoga:proguard-annotations,1.19.0,MIT License
+Gradle,com.google.code.findbugs:jsr305,3.0.2,"The Apache Software License, Version 2.0"
+Gradle,com.google.guava:listenablefuture,1.0,Apache-2.0
+Gradle,com.parse.bolts:bolts-tasks,1.4.0,BSD License
+Gradle,com.squareup.okhttp3:okhttp,4.9.2,"The Apache Software License, Version 2.0"
+Gradle,com.squareup.okhttp3:okhttp-urlconnection,4.9.2,"The Apache Software License, Version 2.0"
+Gradle,com.squareup.okio:okio,2.9.0,"The Apache Software License, Version 2.0"
+Gradle,javax.inject:javax.inject,1,"The Apache Software License, Version 2.0"
+Gradle,org.jetbrains.kotlin:kotlin-annotations-jvm,1.3.72,"The Apache License, Version 2.0"
+Gradle,org.jetbrains.kotlin:kotlin-stdlib,2.1.20,"The Apache License, Version 2.0"
+Gradle,org.jetbrains.kotlin:kotlin-stdlib-common,2.1.20,"The Apache License, Version 2.0"
+Gradle,org.jetbrains.kotlin:kotlin-stdlib-jdk7,1.8.20,"The Apache License, Version 2.0"
+Gradle,org.jetbrains.kotlin:kotlin-stdlib-jdk8,1.8.20,"The Apache License, Version 2.0"
+Gradle,org.jetbrains.kotlinx:kotlinx-coroutines-android,1.7.3,"The Apache Software License, Version 2.0"
+Gradle,org.jetbrains.kotlinx:kotlinx-coroutines-bom,1.7.3,"The Apache Software License, Version 2.0"
+Gradle,org.jetbrains.kotlinx:kotlinx-coroutines-core,1.7.3,"The Apache Software License, Version 2.0"
+Gradle,org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm,1.7.3,"The Apache Software License, Version 2.0"
+Gradle,org.jetbrains:annotations,23.0.0,"The Apache Software License, Version 2.0"
+npm,@babel/code-frame,7.29.20,MIT
+npm,@babel/compat-data,7.29.17,MIT
+npm,@babel/core,7.29.21,MIT
+npm,@babel/generator,7.29.21,MIT
+npm,@babel/helper-annotate-as-pure,7.29.17,MIT
+npm,@babel/helper-compilation-targets,7.29.17,MIT
+npm,@babel/helper-create-class-features-plugin,7.29.20,MIT
+npm,@babel/helper-create-regexp-features-plugin,7.29.20,MIT
+npm,@babel/helper-define-polyfill-provider,0.6.8,MIT
+npm,@babel/helper-globals,7.29.17,MIT
+npm,@babel/helper-member-expression-to-functions,7.29.18,MIT
+npm,@babel/helper-module-imports,7.29.17,MIT
+npm,@babel/helper-module-transforms,7.29.20,MIT
+npm,@babel/helper-optimise-call-expression,7.29.17,MIT
+npm,@babel/helper-plugin-utils,7.29.17,MIT
+npm,@babel/helper-remap-async-to-generator,7.29.17,MIT
+npm,@babel/helper-replace-supers,7.29.17,MIT
+npm,@babel/helper-skip-transparent-expression-wrappers,7.29.17,MIT
+npm,@babel/helper-string-parser,7.29.20,MIT
+npm,@babel/helper-validator-identifier,7.29.20,MIT
+npm,@babel/helper-validator-option,7.29.17,MIT
+npm,@babel/helper-wrap-function,7.29.18,MIT
+npm,@babel/helpers,7.29.20,MIT
+npm,@babel/parser,7.29.21,MIT
+npm,@babel/plugin-bugfix-firefox-class-in-computed-class-key,7.29.17,MIT
+npm,@babel/plugin-bugfix-safari-class-field-initializer-scope,7.29.17,MIT
+npm,@babel/plugin-bugfix-safari-id-destructuring-collision-in-function-expression,7.29.17,MIT
+npm,@babel/plugin-bugfix-safari-rest-destructuring-rhs-array,7.29.17,MIT
+npm,@babel/plugin-bugfix-v8-spread-parameters-in-optional-chaining,7.29.17,MIT
+npm,@babel/plugin-bugfix-v8-static-class-fields-redefine-readonly,7.29.17,MIT
+npm,@babel/plugin-proposal-export-default-from,7.29.17,MIT
+npm,@babel/plugin-proposal-private-property-in-object,7.21.0-placeholder-for-preset-env.2,MIT
+npm,@babel/plugin-syntax-dynamic-import,7.8.3,MIT
+npm,@babel/plugin-syntax-export-default-from,7.29.17,MIT
+npm,@babel/plugin-syntax-flow,7.29.17,MIT
+npm,@babel/plugin-syntax-import-assertions,7.29.17,MIT
+npm,@babel/plugin-syntax-import-attributes,7.29.17,MIT
+npm,@babel/plugin-syntax-jsx,7.29.17,MIT
+npm,@babel/plugin-syntax-nullish-coalescing-operator,7.8.3,MIT
+npm,@babel/plugin-syntax-optional-chaining,7.8.3,MIT
+npm,@babel/plugin-syntax-typescript,7.29.17,MIT
+npm,@babel/plugin-syntax-unicode-sets-regex,7.18.6,MIT
+npm,@babel/plugin-transform-arrow-functions,7.29.17,MIT
+npm,@babel/plugin-transform-async-generator-functions,7.29.18,MIT
+npm,@babel/plugin-transform-async-to-generator,7.29.17,MIT
+npm,@babel/plugin-transform-block-scoped-functions,7.29.17,MIT
+npm,@babel/plugin-transform-block-scoping,7.29.20,MIT
+npm,@babel/plugin-transform-class-properties,7.29.17,MIT
+npm,@babel/plugin-transform-class-static-block,7.29.17,MIT
+npm,@babel/plugin-transform-classes,7.29.20,MIT
+npm,@babel/plugin-transform-computed-properties,7.29.17,MIT
+npm,@babel/plugin-transform-destructuring,7.29.17,MIT
+npm,@babel/plugin-transform-dotall-regex,7.29.17,MIT
+npm,@babel/plugin-transform-duplicate-keys,7.29.17,MIT
+npm,@babel/plugin-transform-duplicate-named-capturing-groups-regex,7.29.17,MIT
+npm,@babel/plugin-transform-dynamic-import,7.29.17,MIT
+npm,@babel/plugin-transform-explicit-resource-management,7.29.17,MIT
+npm,@babel/plugin-transform-exponentiation-operator,7.29.17,MIT
+npm,@babel/plugin-transform-export-namespace-from,7.29.17,MIT
+npm,@babel/plugin-transform-flow-strip-types,7.29.17,MIT
+npm,@babel/plugin-transform-for-of,7.29.17,MIT
+npm,@babel/plugin-transform-function-name,7.29.17,MIT
+npm,@babel/plugin-transform-json-strings,7.29.17,MIT
+npm,@babel/plugin-transform-literals,7.29.17,MIT
+npm,@babel/plugin-transform-logical-assignment-operators,7.29.17,MIT
+npm,@babel/plugin-transform-member-expression-literals,7.29.17,MIT
+npm,@babel/plugin-transform-modules-amd,7.29.17,MIT
+npm,@babel/plugin-transform-modules-commonjs,7.29.17,MIT
+npm,@babel/plugin-transform-modules-systemjs,7.29.18,MIT
+npm,@babel/plugin-transform-modules-umd,7.29.17,MIT
+npm,@babel/plugin-transform-named-capturing-groups-regex,7.29.17,MIT
+npm,@babel/plugin-transform-new-target,7.29.17,MIT
+npm,@babel/plugin-transform-nullish-coalescing-operator,7.29.17,MIT
+npm,@babel/plugin-transform-numeric-separator,7.29.17,MIT
+npm,@babel/plugin-transform-object-rest-spread,7.29.17,MIT
+npm,@babel/plugin-transform-object-super,7.29.17,MIT
+npm,@babel/plugin-transform-optional-catch-binding,7.29.17,MIT
+npm,@babel/plugin-transform-optional-chaining,7.29.17,MIT
+npm,@babel/plugin-transform-parameters,7.29.20,MIT
+npm,@babel/plugin-transform-private-methods,7.29.17,MIT
+npm,@babel/plugin-transform-private-property-in-object,7.29.17,MIT
+npm,@babel/plugin-transform-property-literals,7.29.17,MIT
+npm,@babel/plugin-transform-react-display-name,7.29.17,MIT
+npm,@babel/plugin-transform-react-jsx,7.29.17,MIT
+npm,@babel/plugin-transform-react-jsx-self,7.29.7,MIT
+npm,@babel/plugin-transform-react-jsx-source,7.29.7,MIT
+npm,@babel/plugin-transform-regenerator,7.29.20,MIT
+npm,@babel/plugin-transform-regexp-modifiers,7.29.20,MIT
+npm,@babel/plugin-transform-reserved-words,7.29.17,MIT
+npm,@babel/plugin-transform-runtime,7.29.20,MIT
+npm,@babel/plugin-transform-shorthand-properties,7.29.17,MIT
+npm,@babel/plugin-transform-spread,7.29.18,MIT
+npm,@babel/plugin-transform-sticky-regex,7.29.17,MIT
+npm,@babel/plugin-transform-template-literals,7.29.17,MIT
+npm,@babel/plugin-transform-typeof-symbol,7.29.17,MIT
+npm,@babel/plugin-transform-typescript,7.29.20,MIT
+npm,@babel/plugin-transform-unicode-escapes,7.29.20,MIT
+npm,@babel/plugin-transform-unicode-property-regex,7.29.17,MIT
+npm,@babel/plugin-transform-unicode-regex,7.29.17,MIT
+npm,@babel/plugin-transform-unicode-sets-regex,7.29.17,MIT
+npm,@babel/preset-env,7.29.20,MIT
+npm,@babel/preset-modules,0.1.6-no-external-plugins,MIT
+npm,@babel/runtime,7.29.20,MIT
+npm,@babel/template,7.29.17,MIT
+npm,@babel/traverse,7.29.20,MIT
+npm,@babel/types,7.29.20,MIT
+npm,@hapi/hoek,9.3.0,BSD-3-Clause
+npm,@hapi/topo,5.1.0,BSD-3-Clause
+npm,@isaacs/ttlcache,1.4.1,ISC
+npm,@jest/schemas,29.6.3,MIT
+npm,@jest/types,29.6.3,MIT
+npm,@jridgewell/gen-mapping,0.3.13,MIT
+npm,@jridgewell/remapping,2.3.5,MIT
+npm,@jridgewell/resolve-uri,3.1.3,MIT
+npm,@jridgewell/source-map,0.3.11,MIT
+npm,@jridgewell/sourcemap-codec,1.6.0,MIT
+npm,@jridgewell/trace-mapping,0.3.31,MIT
+npm,@nodelib/fs.scandir,2.1.5,MIT
+npm,@nodelib/fs.stat,2.0.5,MIT
+npm,@nodelib/fs.walk,1.2.8,MIT
+npm,@react-native-community/cli,20.1.0,MIT
+npm,@react-native-community/cli-clean,20.1.0,MIT
+npm,@react-native-community/cli-config,20.1.0,MIT
+npm,@react-native-community/cli-config-android,20.1.0,MIT
+npm,@react-native-community/cli-config-apple,20.1.0,MIT
+npm,@react-native-community/cli-doctor,20.1.0,MIT
+npm,@react-native-community/cli-platform-android,20.1.0,MIT
+npm,@react-native-community/cli-platform-apple,20.1.0,MIT
+npm,@react-native-community/cli-platform-ios,20.1.0,MIT
+npm,@react-native-community/cli-server-api,20.1.0,MIT
+npm,@react-native-community/cli-tools,20.1.0,MIT
+npm,@react-native-community/cli-types,20.1.0,MIT
+npm,@react-native/assets-registry,0.85.3,MIT
+npm,@react-native/babel-plugin-codegen,0.85.3,MIT
+npm,@react-native/babel-preset,0.85.3,MIT
+npm,@react-native/codegen,0.85.3,MIT
+npm,@react-native/community-cli-plugin,0.85.3,MIT
+npm,@react-native/debugger-frontend,0.85.3,BSD-3-Clause
+npm,@react-native/debugger-shell,0.85.3,MIT
+npm,@react-native/dev-middleware,0.85.3,MIT
+npm,@react-native/gradle-plugin,0.85.3,MIT
+npm,@react-native/js-polyfills,0.85.3,MIT
+npm,@react-native/metro-babel-transformer,0.85.3,MIT
+npm,@react-native/metro-config,0.85.3,MIT
+npm,@react-native/normalize-colors,0.85.3,MIT
+npm,@react-native/typescript-config,0.85.3,MIT
+npm,@react-native/virtualized-lists,0.85.3,MIT
+npm,@sideway/address,4.1.5,BSD-3-Clause
+npm,@sideway/formula,3.0.1,BSD-3-Clause
+npm,@sideway/pinpoint,2.0.0,BSD-3-Clause
+npm,@sinclair/typebox,0.27.12,MIT
+npm,@types/istanbul-lib-coverage,2.0.6,MIT
+npm,@types/istanbul-lib-report,3.0.3,MIT
+npm,@types/istanbul-reports,3.0.4,MIT
+npm,@types/node,26.6.12,MIT
+npm,@types/react,19.3.4,MIT
+npm,@types/yargs,17.0.35,MIT
+npm,@types/yargs-parser,21.0.3,MIT
+npm,@vscode/sudo-prompt,9.3.2,MIT
+npm,abort-controller,3.0.0,MIT
+npm,accepts,1.3.9,MIT
+npm,accepts,2.0.0,MIT
+npm,acorn,8.19.2,MIT
+npm,agent-base,7.1.4,MIT
+npm,anser,1.4.10,MIT
+npm,ansi-fragments,0.2.1,MIT
+npm,ansi-regex,4.1.1,MIT
+npm,ansi-regex,5.0.1,MIT
+npm,ansi-styles,3.2.1,MIT
+npm,ansi-styles,4.3.0,MIT
+npm,ansi-styles,5.2.0,MIT
+npm,appdirsjs,1.2.8,MIT
+npm,argparse,2.0.1,Python-2.0
+npm,asap,2.0.6,MIT
+npm,astral-regex,1.0.0,MIT
+npm,async-function,1.0.0,MIT
+npm,async-generator-function,1.0.0,MIT
+npm,async-limiter,1.0.1,MIT
+npm,babel-plugin-polyfill-corejs2,0.4.17,MIT
+npm,babel-plugin-polyfill-corejs3,0.13.0,MIT
+npm,babel-plugin-polyfill-corejs3,0.14.2,MIT
+npm,babel-plugin-polyfill-regenerator,0.6.8,MIT
+npm,babel-plugin-syntax-hermes-parser,0.33.3,MIT
+npm,babel-plugin-transform-flow-enums,0.0.2,MIT
+npm,base64-js,1.5.1,MIT
+npm,baseline-browser-mapping,2.11.46,Apache-2.0
+npm,bl,4.1.0,MIT
+npm,body-parser,1.20.9,MIT
+npm,boolbase,1.0.0,ISC
+npm,braces,3.0.3,MIT
+npm,browserslist,4.30.0,MIT
+npm,bser,2.1.2,MIT
+npm,buffer,5.7.1,MIT
+npm,buffer-from,1.1.2,MIT
+npm,bytes,3.1.2,MIT
+npm,call-bind-apply-helpers,1.0.2,MIT
+npm,call-bound,1.0.4,MIT
+npm,callsites,3.1.0,MIT
+npm,camelcase,5.3.1,MIT
+npm,camelcase,6.3.0,MIT
+npm,caniuse-lite,1.0.30001835,CC-BY-4.0
+npm,chalk,4.1.2,MIT
+npm,chrome-launcher,0.15.2,Apache-2.0
+npm,chromium-edge-launcher,0.3.0,Apache-2.0
+npm,ci-info,2.0.0,MIT
+npm,ci-info,3.9.0,MIT
+npm,cli-cursor,3.1.0,MIT
+npm,cli-spinners,2.9.2,MIT
+npm,cliui,6.0.0,ISC
+npm,cliui,8.0.1,ISC
+npm,clone,1.0.4,MIT
+npm,color-convert,1.9.3,MIT
+npm,color-convert,2.0.1,MIT
+npm,color-name,1.1.3,MIT
+npm,color-name,1.1.4,MIT
+npm,colorette,1.4.0,MIT
+npm,command-exists,1.2.10,MIT
+npm,commander,12.1.0,MIT
+npm,commander,2.20.3,MIT
+npm,commander,9.5.0,MIT
+npm,compressible,2.0.18,MIT
+npm,compression,1.8.2,MIT
+npm,connect,3.7.0,MIT
+npm,content-type,1.0.5,MIT
+npm,content-type,2.1.0,MIT
+npm,convert-source-map,2.0.0,MIT
+npm,core-js-compat,3.52.0,MIT
+npm,cosmiconfig,9.0.2,MIT
+npm,cross-spawn,7.1.2,MIT
+npm,css-select,5.2.2,BSD-2-Clause
+npm,css-tree,1.1.3,MIT
+npm,css-what,6.2.2,BSD-2-Clause
+npm,csstype,3.2.4,MIT
+npm,dayjs,1.11.23,MIT
+npm,debug,2.6.9,MIT
+npm,debug,4.4.3,MIT
+npm,decamelize,1.2.0,MIT
+npm,deepmerge,4.3.1,MIT
+npm,defaults,1.0.4,MIT
+npm,depd,2.0.0,MIT
+npm,destroy,1.2.0,MIT
+npm,dom-serializer,2.0.0,MIT
+npm,domelementtype,2.3.0,BSD-2-Clause
+npm,domhandler,5.0.3,BSD-2-Clause
+npm,domutils,3.2.2,BSD-2-Clause
+npm,dunder-proto,1.0.1,MIT
+npm,ee-first,1.1.1,MIT
+npm,electron-to-chromium,1.5.515,ISC
+npm,emoji-regex,8.0.0,MIT
+npm,encodeurl,1.0.4,MIT
+npm,encodeurl,2.0.3,MIT
+npm,entities,4.5.0,BSD-2-Clause
+npm,env-paths,2.2.1,MIT
+npm,envinfo,7.21.0,MIT
+npm,error-ex,1.3.4,MIT
+npm,error-stack-parser,2.1.4,MIT
+npm,errorhandler,1.5.2,MIT
+npm,es-define-property,1.0.1,MIT
+npm,es-errors,1.3.0,MIT
+npm,es-object-atoms,1.1.2,MIT
+npm,escalade,3.2.0,MIT
+npm,escape-html,1.0.3,MIT
+npm,escape-string-regexp,4.0.0,MIT
+npm,esutils,2.0.3,BSD-2-Clause
+npm,etag,1.8.1,MIT
+npm,event-target-shim,5.0.1,MIT
+npm,execa,5.1.1,MIT
+npm,exponential-backoff,3.1.3,Apache-2.0
+npm,fast-glob,3.3.3,MIT
+npm,fast-xml-parser,4.5.7,MIT
+npm,fastq,1.20.5,ISC
+npm,fb-dotslash,0.5.8,(MIT OR Apache-2.0)
+npm,fb-watchman,2.0.4,MIT
+npm,fdir,6.5.0,MIT
+npm,fill-range,7.1.1,MIT
+npm,finalhandler,1.1.2,MIT
+npm,find-up,4.1.0,MIT
+npm,find-up,5.0.0,MIT
+npm,flow-enums-runtime,0.0.6,MIT
+npm,fresh,0.5.2,MIT
+npm,fs-extra,8.1.0,MIT
+npm,function-bind,1.1.2,MIT
+npm,generator-function,2.0.1,MIT
+npm,gensync,1.0.0-beta.2,MIT
+npm,get-caller-file,2.0.5,ISC
+npm,get-intrinsic,1.3.2,MIT
+npm,get-proto,1.0.1,MIT
+npm,get-stream,6.0.1,MIT
+npm,glob-parent,5.1.2,ISC
+npm,gopd,1.2.0,MIT
+npm,graceful-fs,4.2.12,BlueOak-1.0.0
+npm,has-flag,4.0.0,MIT
+npm,has-symbols,1.1.0,MIT
+npm,hasown,2.0.4,MIT
+npm,hermes-compiler,250829098.0.10,MIT
+npm,hermes-estree,0.33.3,MIT
+npm,hermes-estree,0.35.0,MIT
+npm,hermes-parser,0.33.3,MIT
+npm,hermes-parser,0.35.0,MIT
+npm,http-errors,2.0.1,MIT
+npm,https-proxy-agent,7.0.7,MIT
+npm,human-signals,2.1.0,Apache-2.0
+npm,iconv-lite,0.4.25,MIT
+npm,ieee754,1.2.1,BSD-3-Clause
+npm,import-fresh,3.3.1,MIT
+npm,inherits,2.0.4,ISC
+npm,invariant,2.2.4,MIT
+npm,is-arrayish,0.2.1,MIT
+npm,is-core-module,2.19.0,MIT
+npm,is-docker,2.2.1,MIT
+npm,is-extglob,2.1.1,MIT
+npm,is-fullwidth-code-point,2.0.0,MIT
+npm,is-fullwidth-code-point,3.0.0,MIT
+npm,is-glob,4.0.3,MIT
+npm,is-interactive,1.0.0,MIT
+npm,is-number,7.0.0,MIT
+npm,is-stream,2.0.1,MIT
+npm,is-unicode-supported,0.1.0,MIT
+npm,is-wsl,1.1.0,MIT
+npm,is-wsl,2.2.0,MIT
+npm,isexe,2.0.0,ISC
+npm,jest-get-type,29.6.3,MIT
+npm,jest-util,29.7.0,MIT
+npm,jest-validate,29.7.0,MIT
+npm,jest-worker,29.7.0,MIT
+npm,joi,17.13.9,BSD-3-Clause
+npm,js-tokens,4.0.0,MIT
+npm,js-yaml,4.3.3,MIT
+npm,jsc-safe-url,0.2.4,0BSD
+npm,jsesc,3.1.0,MIT
+npm,json-parse-even-better-errors,2.3.1,MIT
+npm,json5,2.2.3,MIT
+npm,jsonfile,4.0.0,MIT
+npm,kleur,3.0.3,MIT
+npm,launch-editor,2.14.2,MIT
+npm,leven,3.1.0,MIT
+npm,lighthouse-logger,1.4.2,Apache-2.0
+npm,lines-and-columns,1.2.4,MIT
+npm,locate-path,5.0.0,MIT
+npm,locate-path,6.0.0,MIT
+npm,lodash.debounce,4.0.8,MIT
+npm,lodash.throttle,4.1.1,MIT
+npm,log-symbols,4.1.0,MIT
+npm,logkitty,0.7.1,MIT
+npm,loose-envify,1.4.0,MIT
+npm,lru-cache,5.1.1,ISC
+npm,makeerror,1.0.12,BSD-3-Clause
+npm,marky,1.3.0,Apache-2.0
+npm,math-intrinsics,1.1.0,MIT
+npm,mdn-data,2.0.14,CC0-1.0
+npm,media-typer,0.3.0,MIT
+npm,memoize-one,5.2.1,MIT
+npm,merge-stream,2.0.0,MIT
+npm,merge2,1.4.1,MIT
+npm,metro,0.84.6,MIT
+npm,metro-babel-transformer,0.84.6,MIT
+npm,metro-cache,0.84.6,MIT
+npm,metro-cache-key,0.84.6,MIT
+npm,metro-config,0.84.6,MIT
+npm,metro-core,0.84.6,MIT
+npm,metro-file-map,0.84.6,MIT
+npm,metro-minify-terser,0.84.6,MIT
+npm,metro-resolver,0.84.6,MIT
+npm,metro-runtime,0.84.6,MIT
+npm,metro-source-map,0.84.6,MIT
+npm,metro-symbolicate,0.84.6,MIT
+npm,metro-transform-plugins,0.84.6,MIT
+npm,metro-transform-worker,0.84.6,MIT
+npm,micromatch,4.0.8,MIT
+npm,mime,1.6.0,MIT
+npm,mime,2.6.0,MIT
+npm,mime-db,1.52.0,MIT
+npm,mime-db,1.54.0,MIT
+npm,mime-types,2.1.35,MIT
+npm,mime-types,3.0.2,MIT
+npm,mimic-fn,2.1.0,MIT
+npm,mkdirp,1.0.4,MIT
+npm,ms,2.0.0,MIT
+npm,ms,2.1.3,MIT
+npm,negotiator,0.6.5,MIT
+npm,negotiator,1.1.0,MIT
+npm,nocache,3.0.4,MIT
+npm,node-int64,0.4.0,MIT
+npm,node-releases,2.0.71,MIT
+npm,node-stream-zip,1.17.0,MIT
+npm,npm-run-path,4.0.1,MIT
+npm,nth-check,2.1.1,BSD-2-Clause
+npm,nullthrows,1.1.1,MIT
+npm,ob1,0.84.6,MIT
+npm,object-inspect,1.14.0,MIT
+npm,on-finished,2.3.0,MIT
+npm,on-finished,2.4.2,MIT
+npm,on-headers,1.1.0,MIT
+npm,onetime,5.1.2,MIT
+npm,open,6.4.0,MIT
+npm,open,7.4.2,MIT
+npm,ora,5.4.1,MIT
+npm,p-limit,2.3.0,MIT
+npm,p-limit,3.1.0,MIT
+npm,p-locate,4.1.0,MIT
+npm,p-locate,5.0.0,MIT
+npm,p-try,2.2.0,MIT
+npm,parent-module,1.0.1,MIT
+npm,parse-json,5.2.0,MIT
+npm,parseurl,1.3.3,MIT
+npm,path-exists,4.0.0,MIT
+npm,path-key,3.1.1,MIT
+npm,path-parse,1.0.7,MIT
+npm,picocolors,1.1.1,ISC
+npm,picomatch,2.3.2,MIT
+npm,picomatch,4.0.7,MIT
+npm,pretty-format,29.7.0,MIT
+npm,promise,8.3.0,MIT
+npm,prompts,2.4.2,MIT
+npm,qs,6.16.3,BSD-3-Clause
+npm,queue-microtask,1.2.3,MIT
+npm,range-parser,1.2.1,MIT
+npm,raw-body,2.5.3,MIT
+npm,react,19.2.3,MIT
+npm,react-devtools-core,6.1.5,MIT
+npm,react-is,18.3.1,MIT
+npm,react-native,0.85.3,MIT
+npm,react-native-safe-area-context,5.11.1,MIT
+npm,react-native-svg,15.16.2,MIT
+npm,react-refresh,0.14.2,MIT
+npm,readable-stream,3.6.2,MIT
+npm,regenerate,1.5.0,MIT
+npm,regenerate-unicode-properties,10.3.0,MIT
+npm,regenerator-runtime,0.13.11,MIT
+npm,regexpu-core,6.6.0,MIT
+npm,regjsgen,0.9.0,MIT
+npm,regjsparser,1.0.2,BSD-2-Clause
+npm,require-directory,2.1.1,MIT
+npm,require-main-filename,2.0.0,ISC
+npm,resolve,1.22.14,MIT
+npm,resolve-from,4.0.0,MIT
+npm,restore-cursor,3.1.0,MIT
+npm,reusify,1.1.0,MIT
+npm,run-parallel,1.2.0,MIT
+npm,safe-buffer,5.2.1,MIT
+npm,safer-buffer,2.1.2,MIT
+npm,scheduler,0.27.0,MIT
+npm,semver,6.3.2,ISC
+npm,semver,7.8.6,ISC
+npm,send,0.19.2,MIT
+npm,serialize-error,2.1.0,MIT
+npm,serve-static,1.16.3,MIT
+npm,set-blocking,2.0.0,ISC
+npm,setprototypeof,1.2.0,ISC
+npm,shebang-command,2.0.0,MIT
+npm,shebang-regex,3.0.0,MIT
+npm,shell-quote,1.12.1,MIT
+npm,side-channel,1.1.1,MIT
+npm,side-channel-list,1.0.1,MIT
+npm,side-channel-map,1.0.1,MIT
+npm,side-channel-weakmap,1.0.2,MIT
+npm,signal-exit,3.0.7,ISC
+npm,sisteransi,1.0.5,MIT
+npm,slice-ansi,2.1.0,MIT
+npm,source-map,0.5.7,BSD-3-Clause
+npm,source-map,0.6.1,BSD-3-Clause
+npm,source-map-support,0.5.21,MIT
+npm,stackframe,1.3.4,MIT
+npm,stacktrace-parser,0.1.11,MIT
+npm,statuses,1.5.0,MIT
+npm,statuses,2.0.2,MIT
+npm,string-width,4.2.3,MIT
+npm,string_decoder,1.4.0,MIT
+npm,strip-ansi,5.2.0,MIT
+npm,strip-ansi,6.0.1,MIT
+npm,strip-final-newline,2.0.0,MIT
+npm,strnum,1.1.2,MIT
+npm,supports-color,7.2.0,MIT
+npm,supports-color,8.1.1,MIT
+npm,supports-preserve-symlinks-flag,1.0.0,MIT
+npm,terser,5.51.4,BSD-2-Clause
+npm,throat,5.0.0,MIT
+npm,tinyglobby,0.2.17,MIT
+npm,tmpl,1.0.5,BSD-3-Clause
+npm,to-regex-range,5.0.1,MIT
+npm,toidentifier,1.0.1,MIT
+npm,type-fest,0.7.1,(MIT OR CC0-1.0)
+npm,type-is,1.6.18,MIT
+npm,typescript,5.9.3,Apache-2.0
+npm,undici-types,8.9.0,MIT
+npm,unicode-canonical-property-names-ecmascript,2.0.1,MIT
+npm,unicode-match-property-ecmascript,2.0.0,MIT
+npm,unicode-match-property-value-ecmascript,2.2.1,MIT
+npm,unicode-property-aliases-ecmascript,2.2.0,MIT
+npm,universalify,0.1.2,MIT
+npm,unpipe,1.0.0,MIT
+npm,update-browserslist-db,1.4.1,MIT
+npm,util-deprecate,1.0.2,MIT
+npm,utils-merge,1.0.1,MIT
+npm,vary,1.1.2,MIT
+npm,vlq,1.0.1,MIT
+npm,walker,1.0.8,Apache-2.0
+npm,wcwidth,1.0.1,MIT
+npm,whatwg-fetch,3.6.20,MIT
+npm,which,2.0.2,ISC
+npm,which-module,2.0.1,ISC
+npm,wrap-ansi,6.2.0,MIT
+npm,wrap-ansi,7.0.0,MIT
+npm,ws,6.2.9,MIT
+npm,ws,7.5.16,MIT
+npm,y18n,4.0.3,ISC
+npm,y18n,5.0.8,ISC
+npm,yallist,3.1.1,ISC
+npm,yaml,2.9.1,ISC
+npm,yargs,15.4.1,MIT
+npm,yargs,17.7.3,MIT
+npm,yargs-parser,18.1.3,ISC
+npm,yargs-parser,21.1.1,ISC
+npm,yocto-queue,0.1.0,MIT

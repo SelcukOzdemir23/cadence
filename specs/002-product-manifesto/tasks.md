@@ -78,8 +78,8 @@
 
 **Purpose**: Verify privacy, portability, Android behavior, and product completeness.
 
-- [ ] T024 [P] Document build, privacy, license inventory, backup and release process in README.md and docs/RELEASING.md.
-- [ ] T025 Record domain, migration, backup and device evidence against quickstart.md in docs/validation.md, including SC-001–SC-008 and plan.md performance targets.
+- [x] T024 [P] Document build, privacy, license inventory, backup and release process in README.md and docs/RELEASING.md.
+- [x] T025 Record domain, migration, backup and device evidence against quickstart.md in docs/validation.md, including SC-001–SC-008 and plan.md performance targets.
 - [ ] T026 Audit release permissions and docs/licenses.md. Record owner-approved exceptions and remove analytics, ads, tracking and undocumented dependencies.
 - [ ] T027 After T024–T026 publish a signed APK, checksum and source tag through GitHub Releases with CHANGELOG.md notes.
 
