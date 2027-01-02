@@ -14,7 +14,7 @@ const documents: {
 
 const failures: Record<string, string> = {
   INVALID: 'Dosya okunamadı veya geçerli bir Cadence yedeği değil. Başka bir JSON dosyası seç.',
-  VERSION: 'Bu yedek sürümü desteklenmiyor. Cadence v1 veya v2 biçiminde bir dosya seç.',
+  VERSION: 'Bu yedek sürümü desteklenmiyor. Cadence v1, v2 veya v3 biçiminde bir dosya seç.',
   FILE: 'Dosyaya erişilemedi. Başka bir konum seç.',
   RESTORE: 'Yedek yüklenemedi. Mevcut kayıtların korundu.',
 };

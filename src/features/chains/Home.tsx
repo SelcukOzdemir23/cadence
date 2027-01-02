@@ -1,10 +1,11 @@
-import React, {memo, useCallback, useContext, useMemo, useRef, useState} from 'react';
+import React, {memo, useCallback, useContext, useEffect, useMemo, useRef, useState} from 'react';
 import {FlatList, Pressable, ScrollView, Text, View, useWindowDimensions} from 'react-native';
 import type {Chain, Snapshot} from '../../data/chains';
 import {Action} from '../../shared/Action';
 import {Icon, IconButton} from '../../shared/Icon';
 import {Colors, palette, type Preferences} from '../../shared/theme';
 import {label, tr} from '../../shared/tr';
+import {DailySummary} from './Organization';
 import {ChainRow} from './ChainRow';
 
 type Destination = 'detail' | 'entry' | 'history' | 'mark';
@@ -23,11 +24,11 @@ type Props = {
 
 const keyOf = (item: Chain) => item.id;
 
-const Row = memo(function Row({chain, act, dark, accent, busy}: Pick<Props, 'dark' | 'act' | 'busy'> &
-  {chain: Chain; accent: Preferences['accent']}) {
+const Row = memo(function Row({chain, favorite, act, dark, accent, busy}: Pick<Props, 'dark' | 'act' | 'busy'> &
+  {chain: Chain; favorite: boolean; accent: Preferences['accent']}) {
   return (
     <Colors.Provider value={palette(dark, accent)}>
-      <ChainRow chain={chain} busy={busy} open={() => act(chain, 'detail')}
+      <ChainRow favorite={favorite} chain={chain} busy={busy} open={() => act(chain, 'detail')}
         mark={() => act(chain, 'mark')} history={() => act(chain, 'history')} edit={() => act(chain, 'entry')} />
     </Colors.Provider>
   );
@@ -42,8 +43,22 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
   const archived = data.archived.length > 0;
   const [remaining, filter] = useState(false);
   const [last, remember] = useState<{id: string; date: string}>();
-  const pending = useMemo(() => data.chains.filter(chain =>
-    chain.days[6].tracked && !chain.days[6].completed), [data.chains]);
+  const [category, choose] = useState('');
+  const {organization} = settings;
+  const groups = useMemo(() => [...new Set(data.chains.map(item =>
+    organization['category:' + item.id]).filter(Boolean))], [data.chains, organization]);
+  const current = groups.includes(category) && !reveal ? category : '';
+  useEffect(() => {
+    if (!current) choose('');
+    if (reveal || empty) {filter(false); remember(undefined);}
+  }, [current, reveal, empty]);
+  const visible = useMemo(() => data.chains.filter(item =>
+    !current || organization['category:' + item.id] === current).sort((a, b) =>
+      Number(!!organization['favorite:' + b.id]) - Number(!!organization['favorite:' + a.id])),
+    [current, data.chains, organization]);
+  const tracked = visible.filter(item => item.days[6].tracked).length;
+  const pending = useMemo(() => visible.filter(chain =>
+    chain.days[6].tracked && !chain.days[6].completed), [visible]);
   const undo = remaining && last?.date === data.today &&
     data.chains.find(chain => chain.id === last.id && chain.days[6].completed);
   const handle = useCallback<Props['act']>((chain, target) => {
@@ -58,7 +73,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
   }
 
   const render = useCallback(({item}: {item: Chain}) => (
-    <Row chain={item} dark={dark} accent={settings.accents[item.id] ?? settings.accent}
+    <Row favorite={!!settings.organization['favorite:' + item.id]} chain={item} dark={dark} accent={settings.accents[item.id] ?? settings.accent}
       act={handle} busy={busy} />
   ), [handle, dark, settings, busy]);
 
@@ -92,7 +107,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
         </View>
       ) : (
         <>
-          <FlatList ref={list} data={remaining ? pending : data.chains} renderItem={render} keyExtractor={keyOf}
+          <FlatList ref={list} data={remaining && !reveal ? pending : visible} renderItem={render} keyExtractor={keyOf}
             initialNumToRender={5} windowSize={7} showsVerticalScrollIndicator={false}
             contentContainerStyle={{paddingBottom: 32}}
             onContentSizeChange={() => {
@@ -105,6 +120,20 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
               <View style={{paddingTop: 12}}>
                 <Text accessibilityRole="header" style={{fontFamily: 'serif', fontSize: tight ? 28 : 36,
                   marginBottom: 10, fontWeight: '700', letterSpacing: -1.2, color: c.ink}}>{label(data.today)}</Text>
+                <DailySummary key={current} done={tracked - pending.length} total={tracked} />
+                {groups.length > 0 && (
+                  <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{gap: 20}}>
+                    {['', ...groups].map(group => (
+                      <Pressable key={group} accessibilityRole="button" accessibilityState={{selected: group === current}}
+                        onPress={() => {choose(group); switchView(remaining);}}
+                        style={{flexDirection: 'row', alignItems: 'center', gap: 5, minHeight: 48, minWidth: 48, justifyContent: 'center'}}>
+                        {group === current && <Icon name="check" size={15} color={c.accent} />}
+                        <Text style={{fontSize: 16, color: group === current ? c.accent : c.secondary,
+                          fontWeight: group === current ? '700' : '400'}}>{group || 'Tüm kategoriler'}</Text>
+                      </Pressable>
+                    ))}
+                  </ScrollView>
+                )}
                 <View style={{flexDirection: 'row', flexWrap: 'wrap', columnGap: 24, borderBottomWidth: 1, borderColor: c.line}}>
                   {[false, true].map(value => {
                     const selected = remaining === value;
@@ -113,7 +142,7 @@ export function Home({data, settings, dark, busy, act, create, recover, organize
                         accessibilityState={{selected}} style={{minHeight: 48, justifyContent: 'center', maxWidth: '100%',
                           borderBottomWidth: 3, borderColor: selected ? c.accent : 'transparent'}}>
                         <Text style={{color: selected ? c.accent : c.secondary, fontSize: 16, fontWeight: selected ? '700' : '400'}}>
-                          {value ? 'Kalanlar  ' + pending.length : 'Tümü  ' + data.chains.length}
+                          {value ? 'Kalanlar  ' + pending.length : 'Tümü  ' + visible.length}
                         </Text>
                       </Pressable>
                     );

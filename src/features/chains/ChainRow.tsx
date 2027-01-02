@@ -9,10 +9,10 @@ import {CheckIn} from './CheckIn';
 import {Detail} from './Detail';
 import {tr} from '../../shared/tr';
 
-type Props = {history: () => void; edit: () => void; chain: Chain; mark: () => void; busy: boolean} &
+type Props = {favorite?: boolean; history: () => void; edit: () => void; chain: Chain; mark: () => void; busy: boolean} &
   ({open: () => void; stats?: never} | {open?: never; stats: () => void});
 
-export function ChainRow({chain, open, mark, busy, edit, history, stats}: Props) {
+export function ChainRow({chain, favorite, open, mark, busy, edit, history, stats}: Props) {
   const c = useContext(Colors);
   const {width, fontScale} = useWindowDimensions();
   const narrow = width <= 320 || fontScale > 1.35;
@@ -22,10 +22,11 @@ export function ChainRow({chain, open, mark, busy, edit, history, stats}: Props)
     <View style={{paddingTop: open ? 10 : 0, paddingBottom: open ? 12 : 20, gap: open ? 2 : 6}}>
       {open ? (
         <Pressable accessibilityRole="button" accessibilityHint={tr.detail}
-          accessibilityLabel={chain.name + ', ' + count} onPress={open}
+          accessibilityLabel={chain.name + (favorite ? ', Favori, ' : ', ') + count} onPress={open}
           style={({pressed}) => ({minHeight: 48, flexDirection: narrow ? 'column' : 'row',
             alignItems: narrow ? 'flex-start' : 'center', gap: 6, opacity: pressed ? 0.6 : 1})}>
           <View style={{flexDirection: 'row', alignItems: 'center', gap: 4, flexGrow: 1, flexShrink: 1}}>
+            {favorite && <Icon name="star" size={17} color={c.accent} />}
             {chain.icon && <Icon name={chain.icon} color={c.accent} />}
             <Text style={{fontSize: 22, letterSpacing: -0.45, flexShrink: 1, fontWeight: '700', color: c.ink}}>
               {chain.name}

@@ -1,0 +1,1 @@
+- [x] Separate journeys and backward compatibility criteria
